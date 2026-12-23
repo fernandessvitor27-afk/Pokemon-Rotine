@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff8f5">
+  <meta name="description" content="Rotina Pokémon: organize seus estudos, acompanhe seu progresso e encontre seu ritmo.">
+  <title>Rotina Pokémon — seu espaço de estudos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-notice" id="app-notice" role="status" aria-live="polite" hidden></div>
+    <aside class="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#inicio" aria-label="Rotina Pokémon, início">
+        <img class="brand-mark" src="%BASE_URL%images/logo.png" alt="" aria-hidden="true">
+        <span class="brand-name">Rotina <span class="brand-period">Pokémon</span></span>
+      </a>
+
+      <p class="nav-heading">SEU ESPAÇO</p>
+      <nav class="main-nav">
+        <a class="nav-link active" href="#inicio" data-view="inicio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></svg>
+          Visão geral
+        </a>
+        <a class="nav-link" href="#tarefas" data-view="tarefas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg>
+          Minhas tarefas <span class="nav-count" id="nav-task-count">4</span>
+        </a>
+        <a class="nav-link" href="#materias" data-view="materias">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8"/></svg>
+          Matérias
+        </a>
+        <a class="nav-link" href="#biblioteca" data-view="biblioteca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14M8 7h8m-8 4h8"/></svg>
+          Biblioteca
+        </a>
+        <a class="nav-link" href="#rotina" data-view="rotina">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3M8 17h6"/></svg>
+          Minha rotina
+        </a>
+        <a class="nav-link" href="#foco" data-view="foco">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><path d="M12 8v5l3 2M9 2h6M12 2v2"/></svg>
+          Modo foco
+        </a>
+        <a class="nav-link" href="#equilibrio" data-view="equilibrio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M8 13h2l1-2 2 4 1-2h2"/></svg>
+          Vida leve
+        </a>
+        <a class="nav-link" href="#redacoes" data-view="redacoes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4ZM13.5 6.5l4 4M12 20h8"/></svg>
+          Redações
+        </a>
+        <a class="nav-link" href="#relatorios" data-view="relatorios">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15v-4m5 4V7m5 8V9"/></svg>
+          Relatórios
+        </a>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="note-flower" aria-hidden="true">✿</span>
+        <p class="note-title">Um passo de cada vez.</p>
+        <p class="note-copy">Você não precisa fazer tudo hoje. Só precisa começar.</p>
+        <span class="note-signature">com carinho, Rotina Pokémon</span>
+      </div>
+
+      <div class="profile">
+      <button class="avatar avatar-upload" id="profile-image-button" type="button" aria-label="Abrir personalização do perfil">M</button>
+      <input class="file-input-hidden" id="profile-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Escolher foto de perfil">
+      <div class="profile-info"><strong id="profile-name">Meu cantinho</strong><span id="profile-email">Estudante</span></div>
+        <span class="profile-sparkle" aria-hidden="true">✳</span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="inicio">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Meu espaço</span><span class="breadcrumb-slash">/</span><strong>Visão geral</strong></div>
+        <div class="topbar-right">
+          <time class="today-label" id="today-label"></time>
+          <button class="account-button" id="account-button" type="button">Entrar</button>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Ativar modo escuro" title="Ativar modo escuro">
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          </button>
+          <button class="icon-button accessibility-button" id="accessibility-button" type="button" aria-label="Opções de acessibilidade" title="Opções de acessibilidade">
+            <svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.11.79a7.9 7.9 0 0 0-1.37.8l-.73-.33a2 2 0 0 0-2.5.73l-.22.38a2 2 0 0 0 .5 2.6l.62.47a8 8 0 0 0 0 1.6l-.62.47a2 2 0 0 0-.5 2.6l.22.38a2 2 0 0 0 2.5.73l.73-.33a7.9 7.9 0 0 0 1.37.8l.11.79a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.11-.79a7.9 7.9 0 0 0 1.37-.8l.73.33a2 2 0 0 0 2.5-.73l.22-.38a2 2 0 0 0-.5-2.6l-.62-.47a8 8 0 0 0 0-1.6l.62-.47a2 2 0 0 0 .5-2.6l-.22-.38a2 2 0 0 0-2.5-.73l-.73.33a7.9 7.9 0 0 0-1.37-.8l-.11-.79a2 2 0 0 0-2-1.72Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="welcome-row" aria-labelledby="greeting">
+          <div class="welcome-intro">
+            <div class="welcome-heading">
+              <div>
+                <p class="welcome-title">Uma nova aventura começa hoje</p>
+                <time class="eyebrow" id="greeting-eyebrow"></time>
+                <h1 id="greeting">Oi, estudante</h1>
+              </div>
+              <div class="mascot-garden">
+                <img class="mascot-image" src="%BASE_URL%images/mascote.jfif" alt="Mascote pixelado ao lado da saudação">
+              </div>
+            </div>
+            <p class="welcome-copy">Um novo dia, uma nova chance de florescer. <span>Você está indo muito bem.</span></p>
+          </div>
+          <button class="primary-button" id="add-task-button" type="button">
+            Nova tarefa
+          </button>
+        </section>
+
+        <section class="stats-grid" aria-label="Seu progresso">
+          <article class="stat-card stat-lilac">
+            <div class="stat-top"><span class="stat-caption">SEU JARDIM</span></div>
+            <div class="stat-value"><strong id="subject-stat">4</strong><span>matérias ativas</span></div>
+            <div class="stat-footer"><span>Aprender no seu ritmo também é progresso.</span></div>
+          </article>
+          <article class="stat-card stat-peach">
+            <div class="stat-top"><span class="stat-caption">SUA ROTINA</span></div>
+            <div class="stat-value"><strong id="routine-stat">0</strong><span>etapas concluídas</span></div>
+            <div class="stat-footer"><span id="routine-stat-footer">Você escolhe o seu próprio ritmo.</span></div>
+          </article>
+          <article class="stat-card stat-mint">
+            <div class="stat-top"><span class="stat-caption">HOJE</span></div>
+            <div class="stat-value"><strong id="completed-count">2<span class="stat-divider">/</span>6</strong><span>tarefas concluídas</span></div>
+            <div class="progress-track"><span id="daily-progress" style="width:33%"></span></div>
+            <div class="stat-footer"><span>Você está no caminho!</span></div>
+          </article>
+        </section>
+
+        <section class="panel weekly-progress" aria-labelledby="weekly-progress-title">
+          <div class="section-heading weekly-progress-heading">
+            <div><p class="section-kicker">SEMANA ATUAL</p><h2 id="weekly-progress-title">Progresso semanal</h2></div>
+            <div class="weekly-progress-meta"><span id="weekly-progress-range"></span><strong id="weekly-progress-total"></strong></div>
+          </div>
+          <div class="weekly-progress-chart" id="weekly-progress-chart" role="img"></div>
+          <p class="weekly-progress-note" id="weekly-progress-note"></p>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel tasks-panel" id="tarefas">
+            <div class="section-heading">
+              <div><p class="section-kicker">SEU PLANEJAMENTO</p><h2>Para hoje</h2></div>
+              <button class="text-button" type="button" data-view="tarefas">Ver tudo</button>
+            </div>
+            <div class="task-filters" role="group" aria-label="Filtrar tarefas">
+              <button class="filter-chip selected" type="button" data-filter="todas">Todas <span id="all-task-count">6</span></button>
+              <button class="filter-chip" type="button" data-filter="pendentes">Pendentes</button>
+              <button class="filter-chip" type="button" data-filter="concluidas">Concluídas</button>
+            </div>
+            <div class="task-list" id="task-list" aria-live="polite"></div>
+            <button class="add-task-inline" type="button" id="add-task-inline">Adicionar uma tarefa</button>
+          </section>
+
+          <div class="right-column">
+            <section class="panel focus-panel" id="foco">
+              <div class="section-heading focus-heading">
+                <div><p class="section-kicker">SEU MOMENTO</p><h2>Hora do foco</h2></div>
+              </div>
+              <p class="focus-subtitle">Um pouquinho de cada vez rende muito.</p>
+              <div class="timer-wrap">
+                <svg class="timer-ring" viewBox="0 0 160 160" aria-hidden="true">
+                  <circle class="timer-ring-bg" cx="80" cy="80" r="69"/>
+                  <circle class="timer-ring-progress" id="timer-ring-progress" cx="80" cy="80" r="69"/>
+                </svg>
+                <div class="timer-content"><span class="timer-label">SESSÃO DE FOCO</span><strong id="timer-display">25:00</strong><span class="timer-caption">Você consegue</span></div>
+              </div>
+              <div class="timer-presets" role="group" aria-label="Escolher duração da sessão">
+                <button class="timer-preset" type="button" data-minutes="15">15</button>
+                <button class="timer-preset selected" type="button" data-minutes="25" aria-pressed="true">25</button>
+                <button class="timer-preset" type="button" data-minutes="45">45</button>
+                <button class="timer-preset" type="button" data-minutes="60">60</button>
+              </div>
+              <div class="timer-actions">
+                <button class="timer-start" id="timer-start" type="button">Começar foco</button>
+                <button class="timer-add-time" id="timer-add-time" type="button" aria-label="Adicionar cinco minutos">Adicionar 5 min</button>
+                <button class="timer-reset" id="timer-reset" type="button" aria-label="Reiniciar cronômetro">Reiniciar</button>
+              </div>
+              <div class="focus-footer"><span id="focus-duration-label">Sessão de 25 min de concentração</span></div>
+            </section>
+
+          </div>
+        </div>
+
+        <section class="panel routine-panel" id="rotina">
+          <div class="section-heading">
+            <div><p class="section-kicker">SEUS PEQUENOS HÁBITOS</p><h2>Minha rotina</h2></div>
+            <button class="primary-button small-primary" id="add-routine-button" type="button">Nova rotina</button>
+          </div>
+          <p class="routine-intro">Crie hábitos para os seus estudos e marque cada etapa quando concluir.</p>
+          <div class="routine-list" id="routine-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel subjects-panel" id="materias">
+          <div class="section-heading">
+            <div><p class="section-kicker">COM CALMA E CONSTÂNCIA</p><h2>Suas matérias <span class="subject-subtitle" id="subject-count"></span></h2></div>
+            <button class="primary-button small-primary" id="add-subject-button" type="button">Nova matéria</button>
+          </div>
+          <div class="subject-grid" id="subject-grid" aria-live="polite">
+          </div>
+        </section>
+
+        <section class="panel library-panel" id="biblioteca" aria-labelledby="library-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">HISTÓRIAS PARA A SUA PRÓXIMA PAUSA</p><h2 id="library-title">Minha biblioteca</h2></div>
+            <button class="primary-button small-primary" id="add-book-button" type="button">Adicionar livro</button>
+          </div>
+          <p class="life-intro">Guarde os livros que quer ler, os que está lendo e os que já terminou. Escolha capas pela galeria; elas ficam salvas neste dispositivo.</p>
+          <div class="book-filters" role="group" aria-label="Filtrar biblioteca">
+            <button class="filter-chip selected" type="button" data-book-filter="all" aria-pressed="true">Todos</button>
+            <button class="filter-chip" type="button" data-book-filter="want" aria-pressed="false">Quero ler</button>
+            <button class="filter-chip" type="button" data-book-filter="reading" aria-pressed="false">Lendo</button>
+            <button class="filter-chip" type="button" data-book-filter="done" aria-pressed="false">Lidos</button>
+          </div>
+          <div class="book-grid" id="book-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel life-panel" id="equilibrio" aria-labelledby="life-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">ESTUDOS, MOVIMENTO E TEMPO LIVRE</p><h2 id="life-title">Meu equilíbrio</h2></div>
+            <button class="primary-button small-primary" id="add-activity-button" type="button">Nova atividade</button>
+          </div>
+          <p class="life-intro">Organize idiomas, treinos, hobbies e o que quer assistir ou jogar.</p>
+          <div class="activity-filters" role="group" aria-label="Filtrar atividades">
+            <button class="filter-chip selected" type="button" data-activity-filter="all" aria-pressed="true">Tudo</button>
+            <button class="filter-chip" type="button" data-activity-filter="language" aria-pressed="false">Idiomas</button>
+            <button class="filter-chip" type="button" data-activity-filter="gym" aria-pressed="false">Treinos</button>
+            <button class="filter-chip" type="button" data-activity-filter="hobby" aria-pressed="false">Hobbies</button>
+            <button class="filter-chip" type="button" data-activity-filter="entertainment" aria-pressed="false">Para curtir</button>
+          </div>
+          <div class="activity-grid" id="activity-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel essays-panel" id="redacoes" aria-labelledby="essays-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">IDEIAS QUE GANHAM FORMA</p><h2 id="essays-title">Meu ateliê de redação</h2></div>
+          </div>
+          <p class="life-intro">Escreva, salve como rascunho e volte para revisar quando quiser.</p>
+          <form id="essay-form" class="essay-form">
+            <input id="essay-title" name="title" type="text" maxlength="100" placeholder="Título da redação" aria-label="Título da redação" required>
+            <input id="essay-theme" name="theme" type="text" maxlength="160" placeholder="Tema ou proposta" aria-label="Tema ou proposta">
+            <textarea id="essay-content" name="content" maxlength="30000" rows="9" placeholder="Comece seu rascunho aqui..." aria-label="Texto da redação" required></textarea>
+            <div class="essay-form-footer">
+              <span id="essay-word-count" aria-live="polite">0 palavras</span>
+              <div class="essay-actions">
+                <button class="cancel-button" id="essay-clear-button" type="button">Limpar editor</button>
+                <button class="primary-button" type="submit" id="essay-save-button">Salvar rascunho</button>
+              </div>
+            </div>
+          </form>
+          <div class="essay-library">
+            <h3>Rascunhos salvos</h3>
+            <div class="essay-list" id="essay-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="panel reports-panel" id="relatorios" aria-labelledby="reports-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">OLHE PARA O CAMINHO QUE VOCÊ JÁ FEZ</p><h2 id="reports-title">Relatório de progresso</h2></div>
+          </div>
+          <p class="life-intro">Gere um resumo das suas tarefas, matérias, hábitos e momentos de lazer.</p>
+          <div class="report-actions">
+            <button class="primary-button" id="generate-report-button" type="button">Gerar relatório</button>
+            <button class="cancel-button" id="download-report-button" type="button" disabled>Baixar resumo</button>
+            <button class="cancel-button" id="print-report-button" type="button" disabled>Imprimir / PDF</button>
+          </div>
+          <div class="report-output" id="report-output" aria-live="polite">
+            <p>Seu relatório aparece aqui quando você escolher <strong>Gerar relatório</strong>.</p>
+          </div>
+        </section>
+        <footer class="page-footer">Feito com carinho para a sua jornada</footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="task-dialog" id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form" method="dialog">
+      <div class="dialog-top"><div><p class="section-kicker">UM PASSINHO DE CADA VEZ</p><h2 id="dialog-title">Nova tarefa</h2></div><button class="dialog-close" type="button" id="close-dialog" aria-label="Fechar">Fechar</button></div>
+      <label for="task-title">O que você quer estudar?</label>
+      <input id="task-title" name="title" type="text" maxlength="80" placeholder="Ex.: Revisar equações" required>
+      <label for="task-subject">Matéria</label>
+      <select id="task-subject" name="subject"><option>Matemática</option><option>Português</option><option>Biologia</option><option>História</option><option>Outra</option></select>
+      <div class="dialog-actions"><button class="cancel-button" type="button" id="cancel-dialog">Cancelar</button><button class="primary-button" type="submit">Adicionar tarefa</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="task-dialog" id="subject-dialog" aria-labelledby="subject-dialog-title">
+    <form id="subject-form">
+      <div class="dialog-top"><div><p class="section-kicker">CADA MATÉRIA TEM SEU TEMPO</p><h2 id="subject-dialog-title">Nova matéria</h2></div><button class="dialog-close" type="button" data-close-dialog="subject-dialog" aria-label="Fechar">Fechar</button></div>
+      <label for="subject-title">Nome da matéria</label>
+      <input id="subject-title" name="title" type="text" maxlength="50" placeholder="Ex.: Geografia" required>
+      <label for="subject-description">O que você está estudando? <span class="optional-label">opcional</span></label>
+      <input id="subject-description" name="description" type="text" maxlength="70" placeholder="Ex.: Clima e vegetação">
+      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="subject-dialog">Cancelar</button><button class="primary-button" type="submit">Salvar matéria</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="task-dialog" id="routine-dialog" aria-labelledby="routine-dialog-title">
+    <form id="routine-form">
+      <div class="dialog-top"><div><p class="section-kicker">UM HÁBITO DE CADA VEZ</p><h2 id="routine-dialog-title">Nova rotina</h2></div><button class="dialog-close" type="button" data-close-dialog="routine-dialog" aria-label="Fechar">Fechar</button></div>
+      <label for="routine-title">Qual é o hábito?</label>
+      <input id="routine-title" name="title" type="text" maxlength="80" placeholder="Ex.: Ler por 20 minutos" required>
+      <label for="routine-time">Horário <span class="optional-label">opcional</span></label>
+      <input id="routine-time" name="time" type="time">
+      <label for="routine-type">Tipo de rotina</label>
+      <select id="routine-type" name="type">
+        <option value="study">Estudos</option>
+        <option value="language">Idioma / bilíngue</option>
+        <option value="gym">Treino / academia</option>
+      </select>
+      <label for="routine-language" id="routine-language-label" hidden>Idioma da rotina</label>
+      <select id="routine-language" name="language" hidden>
+        <option value="English">English</option>
+        <option value="Español">Español</option>
+        <option value="Português">Português</option>
+        <option value="Outro">Outro</option>
+      </select>
+      <label for="routine-image-input">Imagem <span class="optional-label">opcional</span></label>
+      <input id="routine-image-input" class="file-input-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Escolher imagem para a rotina">
+      <div class="image-picker">
+        <button id="routine-image-picker" class="cancel-button" type="button">Escolher imagem</button>
+        <span id="routine-image-name" class="image-picker-name">Nenhuma imagem selecionada</span>
+      </div>
+      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="routine-dialog">Cancelar</button><button class="primary-button" type="submit">Adicionar rotina</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="task-dialog" id="activity-dialog" aria-labelledby="activity-dialog-title">
+    <form id="activity-form">
+      <div class="dialog-top"><div><p class="section-kicker">SEU TEMPO TAMBÉM IMPORTA</p><h2 id="activity-dialog-title">Nova atividade</h2></div><button class="dialog-close" type="button" data-close-dialog="activity-dialog" aria-label="Fechar">Fechar</button></div>
+      <label for="activity-type">Espaço</label>
+      <select id="activity-type" name="type">
+        <option value="language">Idioma / prática bilíngue</option>
+        <option value="gym">Treino / academia</option>
+        <option value="hobby">Hobby</option>
+        <option value="entertainment">Filme, série ou jogo</option>
+      </select>
+      <label for="activity-title">O que você quer organizar?</label>
+      <input id="activity-title" name="title" type="text" maxlength="100" placeholder="Ex.: Praticar inglês por 20 minutos" required>
+      <label for="activity-details">Anotações <span class="optional-label">opcional</span></label>
+      <textarea id="activity-details" name="details" maxlength="500" rows="3" placeholder="Horário, temporada, ideia ou observações"></textarea>
+      <label for="activity-language" id="activity-language-label">Idioma</label>
+      <select id="activity-language" name="language">
+        <option value="English">English</option>
+        <option value="Español">Español</option>
+        <option value="Português">Português</option>
+        <option value="Outro">Outro</option>
+      </select>
+      <label for="activity-image-input">Imagem <span class="optional-label">opcional</span></label>
+      <input id="activity-image-input" class="file-input-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Escolher imagem para a atividade">
+      <div class="image-picker">
+        <button id="activity-image-picker" class="cancel-button" type="button">Escolher imagem</button>
+        <span id="activity-image-name" class="image-picker-name">Nenhuma imagem selecionada</span>
+      </div>
+      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="activity-dialog">Cancelar</button><button class="primary-button" type="submit">Adicionar à lista</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="task-dialog profile-dialog" id="profile-dialog" aria-labelledby="profile-dialog-title">
+    <form id="profile-form">
+      <div class="dialog-top"><div><p class="section-kicker">SEU CANTINHO, SUAS REGRAS</p><h2 id="profile-dialog-title">Personalizar perfil</h2></div><button class="dialog-close" type="button" data-close-dialog="profile-dialog" aria-label="Fechar">Fechar</button></div>
+      <label for="profile-display-name">Como quer ser chamado(a)?</label>
+      <input id="profile-display-name" name="displayName" type="text" maxlength="60" placeholder="Seu nome ou apelido">
+      <div class="profile-image-actions">
+        <button class="cancel-button" id="profile-edit-image" type="button">Escolher foto da galeria</button>
+        <button class="cancel-button" id="profile-remove-image" type="button">Excluir só a foto</button>
+      </div>
+      <fieldset class="palette-choices">
+        <legend>Escolha sua paleta</legend>
+        <label class="palette-choice"><input type="radio" name="palette" value="cream"><span class="palette-swatch palette-swatch-cream" aria-hidden="true"></span><span>Creme claro</span></label>
+        <label class="palette-choice"><input type="radio" name="palette" value="ocean"><span class="palette-swatch palette-swatch-ocean" aria-hidden="true"></span><span>Azul sereno</span></label>
+        <label class="palette-choice"><input type="radio" name="palette" value="lavender"><span class="palette-swatch palette-swatch-lavender" aria-hidden="true"></span><span>Lilás jardim</span></label>
+      </fieldset>
+      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="profile-dialog">Cancelar</button><button class="primary-button" type="submit">Salvar personalização</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="task-dialog" id="book-dialog" aria-labelledby="book-dialog-title">
+    <form id="book-form">
+      <div class="dialog-top"><div><p class="section-kicker">UM LIVRO DE CADA VEZ</p><h2 id="book-dialog-title">Adicionar livro</h2></div><button class="dialog-close" type="button" data-close-dialog="book-dialog" aria-label="Fechar">Fechar</button></div>
+      <label for="book-title">Título do livro</label>
+      <input id="book-title" name="title" type="text" maxlength="120" placeholder="Ex.: O pequeno príncipe" required>
+      <label for="book-author">Autor(a) <span class="optional-label">opcional</span></label>
+      <input id="book-author" name="author" type="text" maxlength="100" placeholder="Nome do autor">
+      <label for="book-status">Status</label>
+      <select id="book-status" name="status">
+        <option value="want">Quero ler</option>
+        <option value="reading">Estou lendo</option>
+        <option value="done">Já li</option>
+      </select>
+      <label for="book-notes">Anotações <span class="optional-label">opcional</span></label>
+      <textarea id="book-notes" name="notes" maxlength="500" rows="3" placeholder="Por que quer ler? Em qual página parou?"></textarea>
+      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="book-dialog">Cancelar</button><button class="primary-button" type="submit">Salvar livro</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="task-dialog accessibility-dialog" id="accessibility-dialog" aria-labelledby="accessibility-title">
+    <div class="dialog-top"><div><p class="section-kicker">DO SEU JEITO</p><h2 id="accessibility-title">Acessibilidade</h2></div><button class="dialog-close" type="button" data-close-dialog="accessibility-dialog" aria-label="Fechar">Fechar</button></div>
+    <p class="accessibility-intro">Ative os ajustes que deixam a Rotina Pokémon mais confortável para você.</p>
+    <div class="accessibility-color-setting">
+      <label for="accessibility-color-theme">Cores do sistema</label>
+      <select id="accessibility-color-theme" aria-describedby="accessibility-color-help">
+        <option value="profile">Usar paleta do perfil</option>
+        <option value="purple">Roxo</option>
+        <option value="red">Vermelho</option>
+        <option value="green">Verde</option>
+        <option value="blue">Azul</option>
+        <option value="black">Preto</option>
+        <option value="gold">Dourado</option>
+        <option value="pink">Rosa</option>
+        <option value="teal">Turquesa</option>
+      </select>
+      <small id="accessibility-color-help">Use a paleta do perfil ou escolha uma cor de acessibilidade.</small>
+    </div>
+    <label class="accessibility-option"><span><strong>Alto contraste</strong><small>Textos e contornos mais destacados</small></span><input type="checkbox" data-accessibility="high-contrast"></label>
+    <label class="accessibility-option"><span><strong>Texto maior</strong><small>Aumenta o tamanho das letras</small></span><input type="checkbox" data-accessibility="large-text"></label>
+    <label class="accessibility-option"><span><strong>Reduzir animações</strong><small>Menos movimentos e transições</small></span><input type="checkbox" data-accessibility="reduced-motion"></label>
+    <label class="accessibility-option"><span><strong>Fonte mais simples</strong><small>Usa uma fonte sem serifa em todo o app</small></span><input type="checkbox" data-accessibility="simple-font"></label>
+    <div class="dialog-actions accessibility-actions"><button class="cancel-button" id="reset-accessibility-button" type="button">Restaurar padrão original</button><button class="primary-button" type="button" data-close-dialog="accessibility-dialog">Concluir</button></div>
+  </dialog>
+
+  <dialog class="task-dialog auth-dialog" id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-top">
+      <div><p class="section-kicker">SEU ESPAÇO, EM QUALQUER LUGAR</p><h2 id="account-title">Entrar na sua conta</h2></div>
+      <button class="dialog-close" id="auth-close-button" type="button" aria-label="Fechar">Fechar</button>
+    </div>
+    <p class="auth-setup-note" id="auth-setup-note" role="status"></p>
+    <div class="auth-tabs" role="group" aria-label="Ação da conta">
+      <button class="auth-tab selected" type="button" data-auth-mode="login">Entrar</button>
+      <button class="auth-tab" type="button" data-auth-mode="signup">Criar conta</button>
+    </div>
+    <form id="auth-form">
+      <label for="auth-name" id="auth-name-label">Seu nome</label>
+      <input id="auth-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Como podemos te chamar?">
+      <label for="auth-email">E-mail</label>
+      <input id="auth-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="voce@exemplo.com" required>
+      <label for="auth-password">Senha</label>
+      <input id="auth-password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="Mínimo de 8 caracteres" required>
+      <button class="auth-submit primary-button" id="auth-submit" type="submit">Entrar</button>
+    </form>
+    <button class="auth-reset-button" id="auth-reset-button" type="button">Esqueci minha senha</button>
+    <p class="auth-message" id="auth-message" aria-live="polite"></p>
+    <button class="auth-signout-button" id="auth-signout-button" type="button" hidden>Sair da conta</button>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
