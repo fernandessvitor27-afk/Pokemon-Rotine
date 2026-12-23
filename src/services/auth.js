@@ -46,6 +46,14 @@ function stripTransientImageData(item) {
   };
 }
 
+function stripPreferenceImageData(preferences) {
+  if (!preferences || !Array.isArray(preferences.savingsGoals)) return preferences;
+  return {
+    ...preferences,
+    savingsGoals: preferences.savingsGoals.map(stripTransientImageData)
+  };
+}
+
 function openLocalImageDatabase() {
   if (!window.indexedDB) return Promise.reject(new Error('Este navegador não oferece armazenamento local de imagens.'));
   if (!localImageDatabasePromise) {
@@ -111,7 +119,7 @@ async function removeLocalImages(paths) {
 
 async function addLocalImageUrls(data) {
   const hydrated = { ...data };
-  for (const collection of ['subjects', 'routines', 'activities', 'books']) {
+  for (const collection of ['subjects', 'routines', 'activities', 'essays', 'books']) {
     hydrated[collection] = await Promise.all((data[collection] || []).map(async item => {
       if (typeof item.imagePath !== 'string' || !item.imagePath.startsWith('local:')) return item;
       try {
@@ -129,14 +137,37 @@ async function addLocalImageUrls(data) {
       }
     }));
   }
+  if (Array.isArray(data.preferences?.savingsGoals)) {
+    const savingsGoals = await Promise.all(data.preferences.savingsGoals.map(async goal => {
+      if (typeof goal.imagePath !== 'string' || !goal.imagePath.startsWith('local:')) return goal;
+      try {
+        const file = await readLocalImage(goal.imagePath);
+        if (!file) {
+          window.Floresce.showNotice(`A imagem da meta ${goal.title} não foi encontrada neste dispositivo.`, true);
+          return { ...goal, imageUrl: null };
+        }
+        const url = localImageUrls.get(goal.imagePath) || URL.createObjectURL(file);
+        localImageUrls.set(goal.imagePath, url);
+        return { ...goal, imageUrl: url };
+      } catch (error) {
+        window.Floresce.showNotice(`Não foi possível carregar a imagem da meta ${goal.title}: ${error.message}`, true);
+        return { ...goal, imageUrl: null };
+      }
+    }));
+    hydrated.preferences = { ...data.preferences, savingsGoals };
+  }
   return hydrated;
 }
 
 async function restoreLocalMedia() {
   const currentData = window.Floresce.getData();
-  const hasLocalImages = ['subjects', 'routines', 'activities', 'books'].some(collection =>
+  const hasCollectionImages = ['subjects', 'routines', 'activities', 'essays', 'books'].some(collection =>
     currentData[collection].some(item => typeof item.imagePath === 'string' && item.imagePath.startsWith('local:'))
   );
+  const hasGoalImages = (currentData.preferences?.savingsGoals || []).some(goal =>
+    typeof goal.imagePath === 'string' && goal.imagePath.startsWith('local:')
+  );
+  const hasLocalImages = hasCollectionImages || hasGoalImages;
   const hydratedData = hasLocalImages ? await addLocalImageUrls(currentData) : currentData;
   if (hasLocalImages) window.Floresce.setData(hydratedData);
 
@@ -174,6 +205,11 @@ function setAuthMode(mode) {
   restoreEmailAuthFields();
   const isSignup = mode === 'signup';
   document.getElementById('account-title').textContent = isSignup ? 'Criar sua conta' : 'Entrar na sua conta';
+  if (supabase) {
+    setupNote.textContent = isSignup
+      ? 'Use seu Gmail e crie uma senha com pelo menos 8 caracteres. Seus dados ficarão salvos nesta conta.'
+      : 'Entre com o Gmail e a senha usados no cadastro para sincronizar seus dados.';
+  }
   document.getElementById('auth-name-label').hidden = !isSignup;
   authName.hidden = !isSignup;
   authName.required = isSignup;
@@ -275,6 +311,35 @@ async function addSignedBookImages(data) {
   return { ...data, books };
 }
 
+async function addSignedEssayImages(data) {
+  const essays = await Promise.all(data.essays.map(async essay => {
+    if (!essay.imagePath) return { ...essay, imageUrl: null };
+    try {
+      return { ...essay, imageUrl: await signImageUrl(essay.imagePath) };
+    } catch (error) {
+      window.Floresce.showNotice(`Não foi possível carregar a imagem do rascunho ${essay.title}: ${error.message}`, true);
+      return { ...essay, imageUrl: null };
+    }
+  }));
+  return { ...data, essays };
+}
+
+async function addSignedSavingsGoalImages(data) {
+  const savingsGoals = await Promise.all((data.preferences?.savingsGoals || []).map(async goal => {
+    if (!goal.imagePath) return { ...goal, imageUrl: null };
+    try {
+      return { ...goal, imageUrl: await signImageUrl(goal.imagePath) };
+    } catch (error) {
+      window.Floresce.showNotice(`Não foi possível carregar a imagem da meta ${goal.title}: ${error.message}`, true);
+      return { ...goal, imageUrl: null };
+    }
+  }));
+  return {
+    ...data,
+    preferences: { ...data.preferences, savingsGoals }
+  };
+}
+
 async function loadProfile(user) {
   const { data, error } = await supabase.from('profiles').select('display_name, avatar_path').eq('id', user.id).maybeSingle();
   if (error) throw error;
@@ -300,9 +365,9 @@ async function loadStudyData(user) {
     subjects: localData.subjects.map(stripTransientImageData),
     routines: localData.routines.map(stripTransientImageData),
     activities: localData.activities.map(stripTransientImageData),
-    essays: localData.essays,
+    essays: localData.essays.map(stripTransientImageData),
     books: localData.books.map(stripTransientImageData),
-    preferences: localData.preferences
+    preferences: stripPreferenceImageData(localData.preferences)
   };
   const { error: saveError } = await supabase.from('study_data').insert(payload);
   if (saveError) throw saveError;
@@ -320,7 +385,7 @@ async function startUserSession(user) {
     currentProfile = await loadProfile(user);
     const savedData = await loadStudyData(user);
     const preferences = {
-      ...(savedData.preferences || { displayName: '', palette: 'cream' })
+      ...(savedData.preferences || { displayName: '', palette: 'vaporeon' })
     };
     if (!preferences.displayName && currentProfile.display_name) {
       preferences.displayName = currentProfile.display_name;
@@ -342,7 +407,9 @@ async function startUserSession(user) {
     });
     const dataWithRoutineImages = await addSignedRoutineImages(dataWithSubjectImages);
     const dataWithActivityImages = await addSignedActivityImages(dataWithRoutineImages);
-    const dataWithImages = await addSignedBookImages(dataWithActivityImages);
+    const dataWithEssayImages = await addSignedEssayImages(dataWithActivityImages);
+    const dataWithBookImages = await addSignedBookImages(dataWithEssayImages);
+    const dataWithImages = await addSignedSavingsGoalImages(dataWithBookImages);
     let avatarUrl = '';
     if (currentProfile.avatar_path) {
       try {
@@ -398,9 +465,9 @@ function saveCloudData() {
     subjects: snapshot.subjects.map(stripTransientImageData),
     routines: snapshot.routines.map(stripTransientImageData),
     activities: snapshot.activities.map(stripTransientImageData),
-    essays: snapshot.essays,
+    essays: snapshot.essays.map(stripTransientImageData),
     books: snapshot.books.map(stripTransientImageData),
-    preferences: snapshot.preferences,
+    preferences: stripPreferenceImageData(snapshot.preferences),
     updated_at: new Date().toISOString()
   }, { onConflict: 'user_id' }).then(({ error }) => {
     if (error) throw error;
@@ -432,9 +499,17 @@ function getImageExtension(file) {
 async function uploadImage(file, destination, itemId) {
   if (!currentUser || !sessionReady) throw new Error('Entre na sua conta para enviar imagens.');
   const extension = getImageExtension(file);
+  const imageFolders = {
+    activity: 'activities',
+    book: 'books',
+    essay: 'essays',
+    routine: 'routines',
+    savingsGoal: 'savings-goals',
+    subject: 'subjects'
+  };
   const path = destination === 'profile'
     ? `${currentUser.id}/profile/avatar.${extension}`
-    : `${currentUser.id}/${destination === 'activity' ? 'activities' : destination === 'book' ? 'books' : destination === 'routine' ? 'routines' : 'subjects'}/${itemId}/${crypto.randomUUID()}.${extension}`;
+    : `${currentUser.id}/${imageFolders[destination]}/${itemId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage.from(uploadBucket).upload(path, file, {
     upsert: destination === 'profile',
     contentType: file.type
@@ -457,6 +532,29 @@ async function saveLocalEntityImage(collection, itemId, file) {
   window.Floresce.setData(data);
   window.Floresce.persistData();
   window.Floresce.showNotice(`Imagem salva neste dispositivo para ${item.title}.`);
+  if (previousPath?.startsWith('local:') && previousPath !== image.path) {
+    try {
+      await removeLocalImages([previousPath]);
+    } catch (error) {
+      window.Floresce.showNotice(`Imagem atualizada, mas a anterior não pôde ser removida: ${error.message}`, true);
+    }
+  }
+}
+
+async function saveLocalSavingsGoalImage(goalId, file) {
+  const image = await storeLocalImage(file, 'savings-goals', goalId);
+  const data = copyData(window.Floresce.getData());
+  const goal = (data.preferences.savingsGoals || []).find(item => String(item.id) === String(goalId));
+  if (!goal) {
+    await removeLocalImages([image.path]);
+    throw new Error('A meta selecionada não foi encontrada.');
+  }
+  const previousPath = goal.imagePath;
+  goal.imagePath = image.path;
+  goal.imageUrl = image.url;
+  window.Floresce.setData(data);
+  window.Floresce.persistData();
+  window.Floresce.showNotice(`Imagem salva neste dispositivo para ${goal.title}.`);
   if (previousPath?.startsWith('local:') && previousPath !== image.path) {
     try {
       await removeLocalImages([previousPath]);
@@ -633,6 +731,63 @@ async function saveBookImage(bookId, file) {
     }
   } catch (error) {
     showError(error, 'Não foi possível enviar a capa');
+  }
+}
+
+async function saveEssayImage(essayId, file) {
+  try {
+    if (!currentUser) {
+      await saveLocalEntityImage('essays', essayId, file);
+      return;
+    }
+    const image = await uploadImage(file, 'essay', essayId);
+    const data = copyData(window.Floresce.getData());
+    const essay = data.essays.find(item => String(item.id) === String(essayId));
+    if (!essay) throw new Error('O rascunho selecionado não foi encontrado.');
+    const previousPath = essay.imagePath;
+    essay.imagePath = image.path;
+    essay.imageUrl = image.url;
+    window.Floresce.setData(data);
+    window.dispatchEvent(new Event('floresce:data-updated'));
+    window.Floresce.showNotice(`Imagem salva no rascunho ${essay.title}.`);
+    if (previousPath && previousPath !== image.path) {
+      try {
+        await removeUploadedImages([previousPath]);
+      } catch (error) {
+        window.Floresce.showNotice(`Imagem atualizada, mas a anterior não pôde ser excluída: ${error.message}`, true);
+      }
+    }
+  } catch (error) {
+    showError(error, 'Não foi possível salvar a imagem do rascunho');
+  }
+}
+
+async function saveSavingsGoalImage(goalId, file) {
+  try {
+    if (!currentUser) {
+      await saveLocalSavingsGoalImage(goalId, file);
+      return;
+    }
+    const currentData = copyData(window.Floresce.getData());
+    const currentGoal = (currentData.preferences.savingsGoals || []).find(item => String(item.id) === String(goalId));
+    if (!currentGoal) throw new Error('A meta selecionada não foi encontrada.');
+    const image = await uploadImage(file, 'savingsGoal', goalId);
+    const goal = (currentData.preferences.savingsGoals || []).find(item => String(item.id) === String(goalId));
+    const previousPath = goal.imagePath;
+    goal.imagePath = image.path;
+    goal.imageUrl = image.url;
+    window.Floresce.setData(currentData);
+    window.dispatchEvent(new Event('floresce:data-updated'));
+    window.Floresce.showNotice(`Imagem adicionada à meta ${goal.title}.`);
+    if (previousPath && previousPath !== image.path) {
+      try {
+        await removeUploadedImages([previousPath]);
+      } catch (error) {
+        window.Floresce.showNotice(`Imagem atualizada, mas a anterior não pôde ser excluída: ${error.message}`, true);
+      }
+    }
+  } catch (error) {
+    showError(error, 'Não foi possível salvar a imagem da meta');
   }
 }
 
@@ -819,6 +974,12 @@ window.addEventListener('floresce:upload-routine-image', event => {
 });
 window.addEventListener('floresce:upload-book-image', event => {
   if (event.detail?.file instanceof File) void saveBookImage(event.detail.bookId, event.detail.file);
+});
+window.addEventListener('floresce:upload-essay-image', event => {
+  if (event.detail?.file instanceof File) void saveEssayImage(event.detail.essayId, event.detail.file);
+});
+window.addEventListener('floresce:upload-savings-goal-image', event => {
+  if (event.detail?.file instanceof File) void saveSavingsGoalImage(event.detail.goalId, event.detail.file);
 });
 window.addEventListener('floresce:delete-storage-images', event => {
   const paths = event.detail?.paths;

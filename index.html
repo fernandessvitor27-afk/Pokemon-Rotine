@@ -33,6 +33,14 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8"/></svg>
           Matérias
         </a>
+        <a class="nav-link" href="#idiomas" data-view="idiomas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M12 3v2m6 0c0 7-4 12-10 14m1-9c2 3 5 5 9 6M6 20l4-8 4 8"/></svg>
+          Idiomas
+        </a>
+        <a class="nav-link" href="#conquistas" data-view="conquistas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v4m-4 2h8"/></svg>
+          Conquistas
+        </a>
         <a class="nav-link" href="#biblioteca" data-view="biblioteca">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14M8 7h8m-8 4h8"/></svg>
           Biblioteca
@@ -49,6 +57,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M8 13h2l1-2 2 4 1-2h2"/></svg>
           Meu tempo
         </a>
+        <a class="nav-link" href="#treinos" data-view="treinos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4-9v12m10-12v12m4-9v6M7 12h10M3 9h4m10 0h4m-18 6h4m10 0h4"/></svg>
+          Treinos
+        </a>
         <a class="nav-link" href="#redacoes" data-view="redacoes">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4ZM13.5 6.5l4 4M12 20h8"/></svg>
           Redações
@@ -60,10 +72,8 @@
       </nav>
 
       <div class="sidebar-note">
-        <span class="note-flower" aria-hidden="true">✿</span>
-        <p class="note-title">Um passo de cada vez.</p>
-        <p class="note-copy">Você não precisa fazer tudo hoje. Só precisa começar.</p>
-        <span class="note-signature">com carinho, Rotina Pokémon</span>
+        <p class="note-title">Seu ritmo também é progresso.</p>
+        <p class="note-copy">Respeite seu tempo. Pequenos passos também levam longe.</p>
       </div>
 
       <div class="profile">
@@ -138,6 +148,7 @@
           <div class="weekly-progress-legend" aria-label="Legenda do progresso semanal">
             <span><i class="weekly-progress-legend-study" aria-hidden="true"></i>Estudos</span>
             <span><i class="weekly-progress-legend-life" aria-hidden="true"></i>Meu tempo</span>
+            <span><i class="weekly-progress-legend-training" aria-hidden="true"></i>Treinos</span>
           </div>
           <p class="weekly-progress-note" id="weekly-progress-note"></p>
         </section>
@@ -205,6 +216,37 @@
           </div>
         </section>
 
+        <section class="panel languages-panel" id="idiomas" aria-labelledby="languages-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">UM POUCO TODOS OS DIAS</p><h2 id="languages-title">Minha trilha de idiomas</h2></div>
+          </div>
+          <p class="life-intro">Escolha o idioma, defina seu ritmo e registre cada prática. O inglês já está na sua trilha.</p>
+          <form class="language-form" id="language-form">
+            <label for="language-name">Adicionar idioma
+              <input id="language-name" name="name" type="text" maxlength="50" placeholder="Ex.: Japonês" required>
+            </label>
+            <label for="language-level">Nível atual
+              <select id="language-level" name="level">
+                <option>Iniciante</option><option>A1</option><option>A2</option><option>B1</option>
+                <option>B2</option><option>C1</option><option>C2</option>
+              </select>
+            </label>
+            <label for="language-weekly-goal">Meta semanal (minutos)
+              <input id="language-weekly-goal" name="weeklyGoalMinutes" type="number" min="15" max="10080" step="15" value="120" required>
+            </label>
+            <button class="primary-button" type="submit">Adicionar à trilha</button>
+          </form>
+          <div class="language-grid" id="language-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel achievements-panel" id="conquistas" aria-labelledby="achievements-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">CADA PASSO CONTA</p><h2 id="achievements-title">Minhas conquistas</h2></div>
+          </div>
+          <p class="life-intro">Suas conquistas aparecem conforme você estuda, pratica e cuida do seu tempo.</p>
+          <div class="achievement-grid" id="achievement-list" aria-live="polite"></div>
+        </section>
+
         <section class="panel library-panel" id="biblioteca" aria-labelledby="library-title">
           <div class="section-heading">
             <div><p class="section-kicker">HISTÓRIAS PARA A SUA PRÓXIMA PAUSA</p><h2 id="library-title">Minha biblioteca</h2></div>
@@ -225,17 +267,58 @@
             <div><p class="section-kicker">HOBBIES, MOVIMENTO E DESCANSO</p><h2 id="life-title">Meu tempo para mim</h2></div>
             <button class="primary-button small-primary" id="add-activity-button" type="button">Nova atividade</button>
           </div>
-          <p class="life-intro">Cuide de você: acompanhe seus treinos, hobbies, filmes, séries e jogos.</p>
-          <div class="activity-filters" role="group" aria-label="Filtrar atividades">
+          <p class="life-intro">Organize os filmes, séries e jogos que quer curtir. Seus treinos ficam em uma área separada.</p>
+          <section class="savings-panel" aria-labelledby="savings-title">
+            <div class="savings-heading">
+              <div><p class="section-kicker">PLANOS PARA O FUTURO</p><h3 id="savings-title">Meu cofrinho</h3></div>
+            </div>
+            <p class="savings-intro">Crie uma meta para algo que você quer comprar e acompanhe quanto já guardou. Este cofrinho só organiza seus valores; não movimenta dinheiro.</p>
+            <form class="savings-goal-form" id="savings-goal-form">
+              <label for="savings-goal-title">O que você quer comprar?
+                <input id="savings-goal-title" name="title" type="text" maxlength="80" placeholder="Ex.: Uma roupa nova" required>
+              </label>
+              <label for="savings-goal-target">Valor da meta (R$)
+                <input id="savings-goal-target" name="target" type="number" min="0.01" max="1000000000" step="0.01" placeholder="150,00" required>
+              </label>
+              <div class="savings-image-control">
+                <label for="savings-goal-image">Foto da meta <span class="optional-label">opcional</span></label>
+                <input id="savings-goal-image" class="file-input-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+                <div class="image-picker savings-image-picker">
+                  <button class="cancel-button" id="savings-goal-image-button" type="button">Escolher foto</button>
+                  <span class="image-picker-name savings-image-name" id="savings-goal-image-name">Nenhuma foto escolhida</span>
+                </div>
+                <div class="savings-image-preview-wrap" id="savings-goal-image-preview-wrap" hidden>
+                  <img id="savings-goal-image-preview" alt="Prévia da foto da meta">
+                </div>
+              </div>
+              <button class="primary-button" type="submit">Criar meta</button>
+            </form>
+            <div class="savings-goals" id="savings-goal-list" aria-live="polite"></div>
+          </section>
+          <div class="activity-status-filters" role="group" aria-label="Filtrar filmes, séries e jogos por status">
+            <button class="filter-chip selected" type="button" data-activity-status="pending" aria-pressed="true">Para fazer</button>
+            <button class="filter-chip" type="button" data-activity-status="done" aria-pressed="false">Concluídos</button>
+          </div>
+          <div class="activity-filters" role="group" aria-label="Filtrar por tipo de entretenimento">
             <button class="filter-chip selected" type="button" data-activity-filter="all" aria-pressed="true">Tudo</button>
-            <button class="filter-chip" type="button" data-activity-filter="language" aria-pressed="false">Idiomas</button>
-            <button class="filter-chip" type="button" data-activity-filter="gym" aria-pressed="false">Treinos</button>
-            <button class="filter-chip" type="button" data-activity-filter="hobby" aria-pressed="false">Hobbies</button>
             <button class="filter-chip" type="button" data-activity-filter="movie" aria-pressed="false">Filmes</button>
             <button class="filter-chip" type="button" data-activity-filter="series" aria-pressed="false">Séries</button>
             <button class="filter-chip" type="button" data-activity-filter="game" aria-pressed="false">Jogos</button>
           </div>
           <div class="activity-grid" id="activity-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel training-panel" id="treinos" aria-labelledby="training-title">
+          <div class="section-heading">
+            <div><p class="section-kicker">MOVIMENTO NO SEU RITMO</p><h2 id="training-title">Minha área de treinos</h2></div>
+            <button class="primary-button small-primary" id="add-training-button" type="button">Planejar treino</button>
+          </div>
+          <p class="life-intro">Planeje suas atividades físicas. Ao concluir um treino, ele sai dos pendentes e conta no progresso semanal.</p>
+          <div class="activity-status-filters" role="group" aria-label="Filtrar treinos por status">
+            <button class="filter-chip selected" type="button" data-training-status="pending" aria-pressed="true">Pendentes</button>
+            <button class="filter-chip" type="button" data-training-status="done" aria-pressed="false">Concluídos</button>
+          </div>
+          <div class="activity-grid training-grid" id="training-list" aria-live="polite"></div>
         </section>
 
         <section class="panel essays-panel" id="redacoes" aria-labelledby="essays-title">
@@ -359,31 +442,22 @@
       <div class="dialog-top"><div><p class="section-kicker">SEU TEMPO TAMBÉM IMPORTA</p><h2 id="activity-dialog-title">Nova atividade</h2></div><button class="dialog-close" type="button" data-close-dialog="activity-dialog" aria-label="Fechar">Fechar</button></div>
       <label for="activity-type">Espaço</label>
       <select id="activity-type" name="type">
-        <option value="language">Idioma / prática bilíngue</option>
         <option value="gym">Treino / academia</option>
-        <option value="hobby">Hobby</option>
         <option value="movie">Filme</option>
         <option value="series">Série</option>
         <option value="game">Jogo</option>
       </select>
       <label for="activity-title">O que você quer organizar?</label>
-      <input id="activity-title" name="title" type="text" maxlength="100" placeholder="Ex.: Praticar inglês por 20 minutos" required>
+      <input id="activity-title" name="title" type="text" maxlength="100" placeholder="Ex.: Assistir ao filme novo" required>
       <label for="activity-details">Anotações <span class="optional-label">opcional</span></label>
       <textarea id="activity-details" name="details" maxlength="500" rows="3" placeholder="Horário, temporada, ideia ou observações"></textarea>
-      <label for="activity-language" id="activity-language-label">Idioma</label>
-      <select id="activity-language" name="language">
-        <option value="English">English</option>
-        <option value="Español">Español</option>
-        <option value="Português">Português</option>
-        <option value="Outro">Outro</option>
-      </select>
       <label for="activity-image-input">Imagem <span class="optional-label">opcional</span></label>
       <input id="activity-image-input" class="file-input-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Escolher imagem para a atividade">
       <div class="image-picker">
         <button id="activity-image-picker" class="cancel-button" type="button">Escolher imagem</button>
         <span id="activity-image-name" class="image-picker-name">Nenhuma imagem selecionada</span>
       </div>
-      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="activity-dialog">Cancelar</button><button class="primary-button" type="submit">Adicionar à lista</button></div>
+      <div class="dialog-actions"><button class="cancel-button" type="button" data-close-dialog="activity-dialog">Cancelar</button><button class="primary-button" id="activity-submit-button" type="submit">Adicionar à lista</button></div>
     </form>
   </dialog>
 
@@ -398,6 +472,7 @@
       </div>
       <fieldset class="palette-choices">
         <legend>Escolha sua paleta</legend>
+        <label class="palette-choice"><input type="radio" name="palette" value="vaporeon"><span class="palette-swatch palette-swatch-vaporeon" aria-hidden="true"></span><span>Vaporeon • ciano e creme</span></label>
         <label class="palette-choice"><input type="radio" name="palette" value="cream"><span class="palette-swatch palette-swatch-cream" aria-hidden="true"></span><span>Creme claro</span></label>
         <label class="palette-choice"><input type="radio" name="palette" value="ocean"><span class="palette-swatch palette-swatch-ocean" aria-hidden="true"></span><span>Azul sereno</span></label>
         <label class="palette-choice"><input type="radio" name="palette" value="lavender"><span class="palette-swatch palette-swatch-lavender" aria-hidden="true"></span><span>Lilás jardim</span></label>

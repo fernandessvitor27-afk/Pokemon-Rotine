@@ -27,6 +27,40 @@ const preferencesStorageKey = 'floresce-profile-preferences-v1';
 const accessibilityStorageKey = 'floresce-accessibility-v1';
 const themeStorageKey = 'floresce-theme-v1';
 const accessibilityColorThemes = ['purple', 'red', 'green', 'blue', 'black', 'gold', 'pink', 'teal'];
+const profilePalettes = ['vaporeon', 'cream', 'ocean', 'lavender'];
+const languageLevels = ['Iniciante', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+function createDefaultLanguageTrackers() {
+  return [{
+    id: 'english-language-track',
+    name: 'Inglês',
+    level: 'Iniciante',
+    weeklyGoalMinutes: 120,
+    sessions: []
+  }];
+}
+
+function isValidLanguageTracker(tracker) {
+  return tracker !== null && typeof tracker === 'object' &&
+    typeof tracker.id === 'string' && typeof tracker.name === 'string' && tracker.name.trim().length > 0 &&
+    languageLevels.includes(tracker.level) &&
+    Number.isInteger(tracker.weeklyGoalMinutes) && tracker.weeklyGoalMinutes >= 15 && tracker.weeklyGoalMinutes <= 10080 &&
+    Array.isArray(tracker.sessions) && tracker.sessions.every(session =>
+      session !== null && typeof session === 'object' &&
+      typeof session.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(session.date) &&
+      Number.isInteger(session.minutes) && session.minutes >= 1 && session.minutes <= 1440
+    );
+}
+
+function isValidSavingsGoal(goal) {
+  return goal !== null && typeof goal === 'object' &&
+    typeof goal.id === 'string' && typeof goal.title === 'string' &&
+    Number.isSafeInteger(goal.targetCents) && goal.targetCents > 0 &&
+    Number.isSafeInteger(goal.savedCents) && goal.savedCents >= 0 &&
+    (typeof goal.imagePath === 'string' || goal.imagePath === null || goal.imagePath === undefined) &&
+    (typeof goal.imageUrl === 'string' || goal.imageUrl === null || goal.imageUrl === undefined);
+}
+
 let tasks = loadTasks();
 let subjects = loadStoredList(subjectStorageKey, initialSubjects, item =>
   Number.isInteger(item.id) && typeof item.title === 'string' &&
@@ -97,14 +131,19 @@ function loadProfilePreferences() {
   try {
     const saved = localStorage.getItem(preferencesStorageKey);
     const parsed = saved ? JSON.parse(saved) : {};
-    const allowedPalettes = ['cream', 'ocean', 'lavender'];
     return {
       displayName: typeof parsed.displayName === 'string' ? parsed.displayName : '',
-      palette: allowedPalettes.includes(parsed.palette) ? parsed.palette : 'cream'
+      palette: profilePalettes.includes(parsed.palette) ? parsed.palette : 'vaporeon',
+      savingsGoals: Array.isArray(parsed.savingsGoals) && parsed.savingsGoals.every(isValidSavingsGoal)
+        ? parsed.savingsGoals
+        : [],
+      languageTrackers: Array.isArray(parsed.languageTrackers) && parsed.languageTrackers.every(isValidLanguageTracker)
+        ? parsed.languageTrackers
+        : createDefaultLanguageTrackers()
     };
   } catch (error) {
     console.error('Não foi possível carregar as preferências do perfil.', error);
-    return { displayName: '', palette: 'cream' };
+    return { displayName: '', palette: 'vaporeon', savingsGoals: [], languageTrackers: createDefaultLanguageTrackers() };
   }
 }
 
@@ -147,7 +186,13 @@ function persistAppData() {
 }
 
 function serializeStoredValue(key, value) {
-  const imageListKeys = [subjectStorageKey, activityStorageKey, bookStorageKey];
+  const imageListKeys = [subjectStorageKey, activityStorageKey, essayStorageKey, bookStorageKey];
+  if (key === preferencesStorageKey && value && Array.isArray(value.savingsGoals)) {
+    return {
+      ...value,
+      savingsGoals: value.savingsGoals.map(goal => ({ ...goal, imageUrl: null }))
+    };
+  }
   if (!imageListKeys.includes(key) || !Array.isArray(value)) return value;
   return value.map(item => ({ ...item, imageUrl: null }));
 }
@@ -267,19 +312,23 @@ function renderWeeklyProgress() {
     total + (task.completionDates?.includes(day.key) ? 1 : 0), 0
   ));
   const activityCounts = days.map(day => activities.reduce((total, activity) =>
-    total + (activity.completionDates?.includes(day.key) ? 1 : 0), 0
+    total + (activity.type !== 'gym' && activity.completionDates?.includes(day.key) ? 1 : 0), 0
   ));
-  const counts = days.map((day, index) => taskCounts[index] + activityCounts[index]);
+  const trainingCounts = days.map(day => activities.reduce((total, activity) =>
+    total + (activity.type === 'gym' && activity.completionDates?.includes(day.key) ? 1 : 0), 0
+  ));
+  const counts = days.map((day, index) => taskCounts[index] + activityCounts[index] + trainingCounts[index]);
   const highestCount = Math.max(...counts, 1);
   const taskTotal = taskCounts.reduce((sum, count) => sum + count, 0);
   const activityTotal = activityCounts.reduce((sum, count) => sum + count, 0);
-  const total = taskTotal + activityTotal;
+  const trainingTotal = trainingCounts.reduce((sum, count) => sum + count, 0);
+  const total = taskTotal + activityTotal + trainingTotal;
   const formatDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
 
   chart.replaceChildren();
   chart.setAttribute('aria-label', days.map((day, index) =>
     `${day.fullLabel}: ${counts[index]} ${counts[index] === 1 ? 'conclusão' : 'conclusões'}, ` +
-    `${taskCounts[index]} de estudo e ${activityCounts[index]} de equilíbrio`
+    `${taskCounts[index]} de estudo, ${activityCounts[index]} de tempo livre e ${trainingCounts[index]} de treino`
   ).join('; '));
   days.forEach((day, index) => {
     const count = counts[index];
@@ -299,7 +348,10 @@ function renderWeeklyProgress() {
     const activityBar = document.createElement('span');
     activityBar.className = 'weekly-progress-bar weekly-progress-life';
     activityBar.style.height = `${activityCounts[index] / highestCount * 100}%`;
-    track.append(taskBar, activityBar);
+    const trainingBar = document.createElement('span');
+    trainingBar.className = 'weekly-progress-bar weekly-progress-training';
+    trainingBar.style.height = `${trainingCounts[index] / highestCount * 100}%`;
+    track.append(taskBar, activityBar, trainingBar);
 
     const dayLabel = document.createElement('span');
     dayLabel.className = 'weekly-progress-day-label';
@@ -314,8 +366,8 @@ function renderWeeklyProgress() {
   document.getElementById('weekly-progress-total').textContent =
     `${total} ${total === 1 ? 'conclusão' : 'conclusões'}`;
   document.getElementById('weekly-progress-note').textContent = total
-    ? `${taskTotal} de estudo e ${activityTotal} de equilíbrio concluídos nesta semana.`
-    : 'Conclua uma tarefa ou atividade para iniciar o progresso desta semana.';
+    ? `${taskTotal} de estudo, ${activityTotal} de tempo livre e ${trainingTotal} de treino nesta semana.`
+    : 'Conclua uma tarefa, atividade ou treino para iniciar o progresso desta semana.';
 }
 
 function updateTaskSubjectOptions() {
@@ -450,6 +502,8 @@ function renderRoutines() {
   routines.forEach(routine => {
     const row = document.createElement('article');
     row.className = `routine-row${routine.done ? ' is-done' : ''}`;
+    if (routine.imageUrl) row.classList.add('has-image');
+    if (routine.imagePath) row.classList.add('has-image-path');
     const checkbox = document.createElement('button');
     checkbox.className = 'task-checkbox routine-checkbox';
     checkbox.type = 'button';
@@ -508,6 +562,9 @@ function renderRoutines() {
       }));
       imageInput.value = '';
     });
+    const actions = document.createElement('div');
+    actions.className = 'routine-actions';
+    actions.append(imageButton, imageInput);
     const remove = document.createElement('button');
     remove.className = 'routine-remove-button';
     remove.type = 'button';
@@ -521,7 +578,7 @@ function renderRoutines() {
       saveStoredValue(routineStorageKey, routines);
       renderRoutines();
     });
-    row.append(info, time, imageButton, imageInput);
+    row.append(info, time);
     if (routine.imagePath) {
       const removeImage = document.createElement('button');
       removeImage.className = 'cancel-button routine-remove-image-button';
@@ -539,9 +596,10 @@ function renderRoutines() {
         saveStoredValue(routineStorageKey, routines);
         renderRoutines();
       });
-      row.append(removeImage);
+      actions.append(removeImage);
     }
-    row.append(remove);
+    actions.append(remove);
+    row.append(actions);
     list.append(row);
   });
   updateRoutineStats();
@@ -982,7 +1040,11 @@ window.Floresce = {
     const validPreferences = data.preferences === undefined || (
       data.preferences !== null && typeof data.preferences === 'object' &&
       typeof data.preferences.displayName === 'string' &&
-      ['cream', 'ocean', 'lavender'].includes(data.preferences.palette)
+      profilePalettes.includes(data.preferences.palette) &&
+      (data.preferences.savingsGoals === undefined ||
+        (Array.isArray(data.preferences.savingsGoals) && data.preferences.savingsGoals.every(isValidSavingsGoal))) &&
+      (data.preferences.languageTrackers === undefined ||
+        (Array.isArray(data.preferences.languageTrackers) && data.preferences.languageTrackers.every(isValidLanguageTracker)))
     );
     if (!validTasks || !validSubjects || !validRoutines || !validActivities || !validEssays || !validBooks || !validPreferences) {
       throw new Error('Os dados sincronizados têm um formato inválido.');
@@ -1005,7 +1067,16 @@ window.Floresce = {
       imagePath: typeof book.imagePath === 'string' ? book.imagePath : null,
       imageUrl: typeof book.imageUrl === 'string' ? book.imageUrl : null
     }));
-    profilePreferences = data.preferences || { displayName: '', palette: 'cream' };
+    profilePreferences = {
+      displayName: data.preferences?.displayName || '',
+      palette: data.preferences?.palette || 'vaporeon',
+      savingsGoals: (data.preferences?.savingsGoals || []).map(goal => ({
+        ...goal,
+        imagePath: goal.imagePath || null,
+        imageUrl: goal.imageUrl || null
+      })),
+      languageTrackers: data.preferences?.languageTrackers || createDefaultLanguageTrackers()
+    };
     renderTasks();
     renderSubjects();
     renderRoutines();
@@ -1019,7 +1090,12 @@ window.Floresce = {
     activities = [];
     essays = [];
     books = [];
-    profilePreferences = { displayName: '', palette: 'cream' };
+    profilePreferences = {
+      displayName: '',
+      palette: 'vaporeon',
+      savingsGoals: [],
+      languageTrackers: createDefaultLanguageTrackers()
+    };
     renderTasks();
     renderSubjects();
     renderRoutines();
