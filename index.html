@@ -37,10 +37,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M12 3v2m6 0c0 7-4 12-10 14m1-9c2 3 5 5 9 6M6 20l4-8 4 8"/></svg>
           Idiomas
         </a>
-        <a class="nav-link" href="#conquistas" data-view="conquistas">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 3v4m-4 2h8"/></svg>
-          Conquistas
-        </a>
         <a class="nav-link" href="#biblioteca" data-view="biblioteca">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14M8 7h8m-8 4h8"/></svg>
           Biblioteca
@@ -99,6 +95,22 @@
           </button>
         </div>
       </header>
+
+      <aside class="global-progress" aria-label="Progresso geral da rotina">
+        <p class="global-progress-title">Rotina</p>
+        <strong class="global-progress-percent" id="global-progress-percent">0%</strong>
+        <div
+          class="global-progress-track"
+          role="progressbar"
+          id="global-progress-track"
+          aria-label="Progresso geral de tarefas e etapas da rotina"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        ><span id="global-progress-fill"></span></div>
+        <p class="global-progress-summary" id="global-progress-summary">0 de 0 feitas</p>
+        <p class="global-progress-remaining" id="global-progress-remaining">Adicione tarefas</p>
+      </aside>
 
       <div class="page-content">
         <section class="welcome-row" aria-labelledby="greeting">
@@ -181,12 +193,19 @@
                 </svg>
                 <div class="timer-content"><span class="timer-label">SESSÃO DE FOCO</span><strong id="timer-display">25:00</strong><span class="timer-caption">Você consegue</span></div>
               </div>
-              <div class="timer-presets" role="group" aria-label="Escolher duração da sessão">
+              <div class="timer-presets" role="group" aria-label="Escolher uma duração pronta para a sessão">
                 <button class="timer-preset" type="button" data-minutes="15">15</button>
                 <button class="timer-preset selected" type="button" data-minutes="25" aria-pressed="true">25</button>
                 <button class="timer-preset" type="button" data-minutes="45">45</button>
                 <button class="timer-preset" type="button" data-minutes="60">60</button>
               </div>
+              <form class="timer-custom-form" id="timer-custom-form">
+                <label for="timer-custom-minutes">Ou escolha os minutos</label>
+                <div>
+                  <input id="timer-custom-minutes" type="number" min="1" step="1" value="25" required>
+                  <button class="timer-custom-submit" type="submit">Definir</button>
+                </div>
+              </form>
               <div class="timer-actions">
                 <button class="timer-start" id="timer-start" type="button">Começar foco</button>
                 <button class="timer-add-time" id="timer-add-time" type="button" aria-label="Adicionar cinco minutos">Adicionar 5 min</button>
@@ -232,19 +251,11 @@
               </select>
             </label>
             <label for="language-weekly-goal">Meta semanal (minutos)
-              <input id="language-weekly-goal" name="weeklyGoalMinutes" type="number" min="15" max="10080" step="15" value="120" required>
+              <input id="language-weekly-goal" name="weeklyGoalMinutes" type="number" min="1" max="10080" step="1" value="120" required>
             </label>
             <button class="primary-button" type="submit">Adicionar à trilha</button>
           </form>
           <div class="language-grid" id="language-list" aria-live="polite"></div>
-        </section>
-
-        <section class="panel achievements-panel" id="conquistas" aria-labelledby="achievements-title">
-          <div class="section-heading">
-            <div><p class="section-kicker">CADA PASSO CONTA</p><h2 id="achievements-title">Minhas conquistas</h2></div>
-          </div>
-          <p class="life-intro">Suas conquistas aparecem conforme você estuda, pratica e cuida do seu tempo.</p>
-          <div class="achievement-grid" id="achievement-list" aria-live="polite"></div>
         </section>
 
         <section class="panel library-panel" id="biblioteca" aria-labelledby="library-title">
@@ -392,7 +403,7 @@
       <input id="task-title" name="title" type="text" maxlength="80" placeholder="Ex.: Revisar equações" required>
       <label for="task-subject">Matéria</label>
       <select id="task-subject" name="subject"><option>Matemática</option><option>Português</option><option>Biologia</option><option>História</option><option>Outra</option></select>
-      <div class="dialog-actions"><button class="cancel-button" type="button" id="cancel-dialog">Cancelar</button><button class="primary-button" type="submit">Adicionar tarefa</button></div>
+      <div class="dialog-actions"><button class="cancel-button" type="button" id="cancel-dialog">Cancelar</button><button class="primary-button" id="task-submit-button" type="submit">Adicionar tarefa</button></div>
     </form>
   </dialog>
 
@@ -519,7 +530,14 @@
       <small id="accessibility-color-help">Use a paleta do perfil ou escolha uma cor de acessibilidade.</small>
     </div>
     <label class="accessibility-option"><span><strong>Alto contraste</strong><small>Textos e contornos mais destacados</small></span><input type="checkbox" data-accessibility="high-contrast"></label>
-    <label class="accessibility-option"><span><strong>Texto maior</strong><small>Aumenta o tamanho das letras</small></span><input type="checkbox" data-accessibility="large-text"></label>
+    <div class="accessibility-text-setting">
+      <label for="accessibility-text-size"><strong>Tamanho do texto</strong></label>
+      <div class="accessibility-text-control">
+        <input id="accessibility-text-size" type="range" min="100" max="125" step="5" value="100">
+        <output id="accessibility-text-size-value" for="accessibility-text-size">100%</output>
+      </div>
+      <small>Escolha um aumento confortável, de 100% a 125%.</small>
+    </div>
     <label class="accessibility-option"><span><strong>Reduzir animações</strong><small>Menos movimentos e transições</small></span><input type="checkbox" data-accessibility="reduced-motion"></label>
     <label class="accessibility-option"><span><strong>Fonte mais simples</strong><small>Usa uma fonte sem serifa em todo o app</small></span><input type="checkbox" data-accessibility="simple-font"></label>
     <div class="dialog-actions accessibility-actions"><button class="cancel-button" id="reset-accessibility-button" type="button">Restaurar padrão original</button><button class="primary-button" type="button" data-close-dialog="accessibility-dialog">Concluir</button></div>

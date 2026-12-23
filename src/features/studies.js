@@ -44,7 +44,7 @@ function isValidLanguageTracker(tracker) {
   return tracker !== null && typeof tracker === 'object' &&
     typeof tracker.id === 'string' && typeof tracker.name === 'string' && tracker.name.trim().length > 0 &&
     languageLevels.includes(tracker.level) &&
-    Number.isInteger(tracker.weeklyGoalMinutes) && tracker.weeklyGoalMinutes >= 15 && tracker.weeklyGoalMinutes <= 10080 &&
+    Number.isInteger(tracker.weeklyGoalMinutes) && tracker.weeklyGoalMinutes >= 1 && tracker.weeklyGoalMinutes <= 10080 &&
     Array.isArray(tracker.sessions) && tracker.sessions.every(session =>
       session !== null && typeof session === 'object' &&
       typeof session.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(session.date) &&
@@ -101,6 +101,7 @@ let profilePreferences = loadProfilePreferences();
 let accessibilitySettings = loadAccessibilitySettings();
 let isDarkMode = loadThemePreference();
 let activeFilter = 'pendentes';
+let editingTaskId = null;
 let durationSeconds = 25 * 60;
 let secondsLeft = durationSeconds;
 let timerInterval = null;
@@ -206,7 +207,7 @@ function loadAccessibilitySettings() {
       : settings['color-theme'];
     return {
       'high-contrast': settings['high-contrast'] === true,
-      'large-text': settings['large-text'] === true,
+      'text-size': [100, 105, 110, 115, 120, 125].includes(settings['text-size']) ? settings['text-size'] : 100,
       'reduced-motion': settings['reduced-motion'] === true,
       'simple-font': settings['simple-font'] === true,
       'color-theme': savedColorTheme === 'profile' || accessibilityColorThemes.includes(savedColorTheme) ? savedColorTheme : 'profile',
@@ -214,7 +215,7 @@ function loadAccessibilitySettings() {
     };
   } catch (error) {
     console.error('Não foi possível carregar as opções de acessibilidade.', error);
-    return { 'high-contrast': false, 'large-text': false, 'reduced-motion': false, 'simple-font': false, 'color-theme': 'profile', 'color-theme-custom': false };
+    return { 'high-contrast': false, 'text-size': 100, 'reduced-motion': false, 'simple-font': false, 'color-theme': 'profile', 'color-theme-custom': false };
   }
 }
 
@@ -609,6 +610,20 @@ function updateRoutineStats() {
   const completed = routines.filter(routine => routine.done).length;
   document.getElementById('routine-stat').textContent = completed;
   document.getElementById('routine-stat-footer').textContent = `${completed} de ${routines.length} ${routines.length === 1 ? 'etapa concluída' : 'etapas concluídas'}`;
+  updateGlobalProgress();
+}
+
+function updateGlobalProgress() {
+  const total = tasks.length + routines.length;
+  const completed = tasks.filter(task => task.done).length + routines.filter(routine => routine.done).length;
+  const percentage = total ? Math.round(completed / total * 100) : 0;
+  document.getElementById('global-progress-percent').textContent = `${percentage}%`;
+  document.getElementById('global-progress-fill').style.setProperty('--progress', `${percentage}%`);
+  document.getElementById('global-progress-track').setAttribute('aria-valuenow', String(percentage));
+  document.getElementById('global-progress-summary').textContent = `${completed} de ${total} feitas`;
+  document.getElementById('global-progress-remaining').textContent = total - completed
+    ? `${total - completed} ${total - completed === 1 ? 'etapa' : 'etapas'} faltam`
+    : total ? 'Tudo concluído!' : 'Adicione tarefas';
 }
 
 function renderTasks() {
@@ -675,7 +690,16 @@ function renderTasks() {
       saveTasks();
       renderTasks();
     });
-    row.append(checkbox, details, time, remove);
+    const actions = document.createElement('div');
+    actions.className = 'task-actions';
+    const edit = document.createElement('button');
+    edit.className = 'task-edit-button';
+    edit.type = 'button';
+    edit.textContent = 'Editar';
+    edit.setAttribute('aria-label', `Editar tarefa ${task.title}`);
+    edit.addEventListener('click', () => openTaskDialog(task));
+    actions.append(edit, remove);
+    row.append(checkbox, details, time, actions);
     list.append(row);
   });
   const completed = tasks.filter(task => task.done).length;
@@ -685,6 +709,7 @@ function renderTasks() {
   document.getElementById('all-task-count').textContent = tasks.length;
   document.getElementById('nav-task-count').textContent = tasks.filter(task => !task.done).length;
   renderWeeklyProgress();
+  updateGlobalProgress();
 }
 
 document.querySelectorAll('.task-filters .filter-chip').forEach(button => {
@@ -697,28 +722,49 @@ document.querySelectorAll('.task-filters .filter-chip').forEach(button => {
 
 const dialog = document.getElementById('task-dialog');
 const taskTitle = document.getElementById('task-title');
-function openTaskDialog() {
+function openTaskDialog(task = null) {
+  const form = document.getElementById('task-form');
+  editingTaskId = task ? task.id : null;
+  form.reset();
+  taskTitle.value = task ? task.title : '';
+  document.getElementById('task-subject').value = task ? task.subject : document.getElementById('task-subject').options[0].value;
+  document.getElementById('dialog-title').textContent = task ? 'Editar tarefa' : 'Nova tarefa';
+  document.getElementById('task-submit-button').textContent = task ? 'Salvar alterações' : 'Adicionar tarefa';
   dialog.showModal();
   taskTitle.focus();
 }
 document.getElementById('add-task-button').addEventListener('click', openTaskDialog);
 document.getElementById('add-task-inline').addEventListener('click', openTaskDialog);
-document.getElementById('close-dialog').addEventListener('click', () => dialog.close());
-document.getElementById('cancel-dialog').addEventListener('click', () => dialog.close());
+document.getElementById('close-dialog').addEventListener('click', () => {
+  editingTaskId = null;
+  dialog.close();
+});
+document.getElementById('cancel-dialog').addEventListener('click', () => {
+  editingTaskId = null;
+  dialog.close();
+});
 document.getElementById('task-form').addEventListener('submit', event => {
   event.preventDefault();
   if (!taskTitle.value.trim()) {
     taskTitle.focus();
     return;
   }
-  tasks.unshift({
-    id: Date.now(),
-    title: taskTitle.value.trim(),
-    subject: document.getElementById('task-subject').value,
-    time: null,
-    done: false,
-    completionDates: []
-  });
+  if (editingTaskId !== null) {
+    tasks = tasks.map(task => String(task.id) === String(editingTaskId)
+      ? { ...task, title: taskTitle.value.trim(), subject: document.getElementById('task-subject').value }
+      : task
+    );
+  } else {
+    tasks.unshift({
+      id: Date.now(),
+      title: taskTitle.value.trim(),
+      subject: document.getElementById('task-subject').value,
+      time: null,
+      done: false,
+      completionDates: []
+    });
+  }
+  editingTaskId = null;
   saveTasks();
   activeFilter = 'pendentes';
   document.querySelectorAll('.task-filters .filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
@@ -727,7 +773,10 @@ document.getElementById('task-form').addEventListener('submit', event => {
   dialog.close();
 });
 dialog.addEventListener('click', event => {
-  if (event.target === dialog) dialog.close();
+  if (event.target === dialog) {
+    editingTaskId = null;
+    dialog.close();
+  }
 });
 
 const subjectDialog = document.getElementById('subject-dialog');
@@ -830,10 +879,76 @@ document.getElementById('routine-image-input').addEventListener('change', event 
 
 const accessibilityClassNames = {
   'high-contrast': 'high-contrast',
-  'large-text': 'large-text',
   'reduced-motion': 'reduced-motion',
   'simple-font': 'simple-font'
 };
+const textSizeInput = document.getElementById('accessibility-text-size');
+const textSizeOutput = document.getElementById('accessibility-text-size-value');
+let currentTextScale = accessibilitySettings['text-size'] / 100;
+
+function scaleTextElements(root) {
+  const roots = root ? (Array.isArray(root) ? root : [root]) : [document.body];
+  const targets = [];
+  roots.forEach(node => {
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      if (node.parentElement) targets.push(node.parentElement);
+      return;
+    }
+    targets.push(node, ...node.querySelectorAll('*'));
+  });
+  const uniqueTargets = [...new Set(targets)];
+  const targetSet = new Set(uniqueTargets);
+  const scaledAncestors = new Map();
+  uniqueTargets.forEach(element => {
+    for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      if (!targetSet.has(ancestor) && ancestor.dataset.accessibleTextScaled === 'true' && !scaledAncestors.has(ancestor)) {
+        scaledAncestors.set(ancestor, ancestor.style.fontSize);
+        ancestor.style.fontSize = ancestor.dataset.accessibleTextOriginalInline || '';
+      }
+    }
+  });
+  uniqueTargets.forEach(element => {
+    const hasText = Array.from(element.childNodes).some(node =>
+      node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+    );
+    const isTextControl = ['INPUT', 'SELECT', 'TEXTAREA'].includes(element.tagName);
+    if (!hasText && !isTextControl) return;
+    if (element.dataset.accessibleTextBaseSize === undefined) {
+      element.dataset.accessibleTextBaseSize = window.getComputedStyle(element).fontSize;
+      element.dataset.accessibleTextOriginalInline = element.style.fontSize;
+    }
+    if (currentTextScale === 1) {
+      element.style.fontSize = element.dataset.accessibleTextOriginalInline;
+      delete element.dataset.accessibleTextScaled;
+    } else {
+      const baseSize = Number.parseFloat(element.dataset.accessibleTextBaseSize);
+      element.style.fontSize = `${baseSize * currentTextScale}px`;
+      element.dataset.accessibleTextScaled = 'true';
+    }
+  });
+  scaledAncestors.forEach((fontSize, element) => {
+    if (element.dataset.accessibleTextScaled === 'true') element.style.fontSize = fontSize;
+  });
+}
+
+function updateTextScale(value) {
+  currentTextScale = Number(value) / 100;
+  textSizeInput.value = String(value);
+  textSizeOutput.value = `${value}%`;
+  accessibilitySettings['text-size'] = Number(value);
+  scaleTextElements();
+  saveStoredValue(accessibilityStorageKey, accessibilitySettings);
+}
+
+textSizeInput.value = String(accessibilitySettings['text-size']);
+textSizeOutput.value = `${accessibilitySettings['text-size']}%`;
+scaleTextElements();
+textSizeInput.addEventListener('input', () => updateTextScale(textSizeInput.value));
+new MutationObserver(records => {
+  const addedNodes = records.flatMap(record => Array.from(record.addedNodes));
+  if (addedNodes.length) scaleTextElements(addedNodes);
+}).observe(document.body, { childList: true, subtree: true });
+
 const accessibilityColorSelect = document.getElementById('accessibility-color-theme');
 function applyAccessibilityColorTheme(theme) {
   const selectedTheme = theme === 'profile' || accessibilityColorThemes.includes(theme) ? theme : 'profile';
@@ -868,6 +983,11 @@ document.getElementById('reset-accessibility-button').addEventListener('click', 
     toggle.checked = false;
     document.documentElement.classList.remove(accessibilityClassNames[setting]);
   });
+  accessibilitySettings['text-size'] = 100;
+  textSizeInput.value = '100';
+  textSizeOutput.value = '100%';
+  currentTextScale = 1;
+  scaleTextElements();
   applyAccessibilityColorTheme('profile');
   saveStoredValue(accessibilityStorageKey, accessibilitySettings);
   window.Floresce.showNotice('As opções de acessibilidade foram restauradas ao padrão original.');
@@ -885,6 +1005,7 @@ document.querySelectorAll('.timer-preset').forEach(button => {
     timerInterval = null;
     durationSeconds = Number(button.dataset.minutes) * 60;
     secondsLeft = durationSeconds;
+    document.getElementById('timer-custom-minutes').value = button.dataset.minutes;
     document.querySelectorAll('.timer-preset').forEach(preset => {
       const selected = preset === button;
       preset.classList.toggle('selected', selected);
@@ -894,9 +1015,28 @@ document.querySelectorAll('.timer-preset').forEach(button => {
     updateTimer();
   });
 });
+document.getElementById('timer-custom-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const minutes = Number(document.getElementById('timer-custom-minutes').value);
+  if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60)) {
+    window.Floresce.showNotice('Informe uma duração válida em minutos.', true);
+    return;
+  }
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  durationSeconds = minutes * 60;
+  secondsLeft = durationSeconds;
+  document.querySelectorAll('.timer-preset').forEach(preset => {
+    preset.classList.remove('selected');
+    preset.setAttribute('aria-pressed', 'false');
+  });
+  document.getElementById('timer-start').textContent = 'Começar foco';
+  updateTimer();
+});
 document.getElementById('timer-add-time').addEventListener('click', () => {
   durationSeconds += 5 * 60;
   secondsLeft += 5 * 60;
+  document.getElementById('timer-custom-minutes').value = String(durationSeconds / 60);
   document.querySelectorAll('.timer-preset').forEach(preset => {
     preset.classList.remove('selected');
     preset.setAttribute('aria-pressed', 'false');

@@ -12,7 +12,6 @@ const savingsGoalImagePreviewWrap = document.getElementById('savings-goal-image-
 const savingsGoalImagePreview = document.getElementById('savings-goal-image-preview');
 const languageForm = document.getElementById('language-form');
 const languageList = document.getElementById('language-list');
-const achievementList = document.getElementById('achievement-list');
 const essayForm = document.getElementById('essay-form');
 const essayList = document.getElementById('essay-list');
 const essayContent = document.getElementById('essay-content');
@@ -317,46 +316,6 @@ function renderLanguageTrackers() {
 
     card.append(header, levelLabel, summary, progress, total, practiceForm);
     languageList.append(card);
-  });
-}
-
-function renderAchievements() {
-  const data = readData();
-  const taskCount = data.tasks.filter(task => task.done || (task.completionDates || []).length > 0).length;
-  const activityCount = data.activities.filter(activity =>
-    activity.done || (activity.completionDates || []).length > 0
-  ).length;
-  const trackers = data.preferences.languageTrackers || [];
-  const sessionCount = trackers.reduce((total, tracker) => total + tracker.sessions.length, 0);
-  const achievements = [
-    { title: 'Primeiro passo', description: 'Conclua sua primeira tarefa.', progress: taskCount, goal: 1, symbol: '✦' },
-    { title: 'Ritmo constante', description: 'Conclua cinco tarefas.', progress: taskCount, goal: 5, symbol: '✓' },
-    { title: 'Primeira prática', description: 'Registre sua primeira sessão de idioma.', progress: sessionCount, goal: 1, symbol: 'あ' },
-    { title: 'Sete sessões', description: 'Pratique idiomas em sete sessões.', progress: sessionCount, goal: 7, symbol: '語' },
-    { title: 'Tempo para você', description: 'Conclua uma atividade de lazer ou autocuidado.', progress: activityCount, goal: 1, symbol: '♡' },
-    { title: 'Novos horizontes', description: 'Adicione um segundo idioma à trilha.', progress: trackers.length, goal: 2, symbol: '✧' }
-  ];
-  achievementList.replaceChildren();
-  achievements.forEach(achievement => {
-    const unlocked = achievement.progress >= achievement.goal;
-    const card = document.createElement('article');
-    card.className = `achievement-card${unlocked ? ' is-unlocked' : ''}`;
-    const symbol = document.createElement('span');
-    symbol.className = 'achievement-symbol';
-    symbol.setAttribute('aria-hidden', 'true');
-    symbol.textContent = achievement.symbol;
-    const copy = document.createElement('div');
-    copy.className = 'achievement-copy';
-    const title = document.createElement('h3');
-    title.textContent = achievement.title;
-    const description = document.createElement('p');
-    description.textContent = achievement.description;
-    const status = document.createElement('span');
-    status.className = 'achievement-status';
-    status.textContent = unlocked ? 'Conquistada' : `${Math.min(achievement.progress, achievement.goal)}/${achievement.goal}`;
-    copy.append(title, description, status);
-    card.append(symbol, copy);
-    achievementList.append(card);
   });
 }
 
@@ -779,8 +738,8 @@ languageForm.addEventListener('submit', event => {
   const name = document.getElementById('language-name').value.trim();
   const level = document.getElementById('language-level').value;
   const weeklyGoalMinutes = Number(document.getElementById('language-weekly-goal').value);
-  if (!name || !Number.isInteger(weeklyGoalMinutes) || weeklyGoalMinutes < 15 || weeklyGoalMinutes > 10080) {
-    window.Floresce.showNotice('Informe o idioma e uma meta semanal entre 15 e 10.080 minutos.', true);
+  if (!name || !Number.isInteger(weeklyGoalMinutes) || weeklyGoalMinutes < 1 || weeklyGoalMinutes > 10080) {
+    window.Floresce.showNotice('Informe o idioma e uma meta semanal entre 1 e 10.080 minutos.', true);
     return;
   }
   const languageTrackers = readData().preferences.languageTrackers || [];
@@ -1174,7 +1133,6 @@ window.addEventListener('floresce:data-loaded', () => {
   renderActivities();
   renderSavingsGoals();
   renderLanguageTrackers();
-  renderAchievements();
   renderEssays();
   renderBooks();
 });
@@ -1182,14 +1140,12 @@ window.addEventListener('floresce:data-loaded', () => {
 window.addEventListener('floresce:data-updated', () => {
   renderSavingsGoals();
   renderLanguageTrackers();
-  renderAchievements();
 });
 
 setActivityCreationContext('life');
 updateWordCount();
 renderSavingsGoals();
 renderLanguageTrackers();
-renderAchievements();
 renderBooks();
 renderActivities();
 renderEssays();
