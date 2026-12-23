@@ -47,7 +47,7 @@
         </a>
         <a class="nav-link" href="#equilibrio" data-view="equilibrio">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/><path d="M8 13h2l1-2 2 4 1-2h2"/></svg>
-          Vida leve
+          Meu tempo
         </a>
         <a class="nav-link" href="#redacoes" data-view="redacoes">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4ZM13.5 6.5l4 4M12 20h8"/></svg>
@@ -135,6 +135,10 @@
             <div class="weekly-progress-meta"><span id="weekly-progress-range"></span><strong id="weekly-progress-total"></strong></div>
           </div>
           <div class="weekly-progress-chart" id="weekly-progress-chart" role="img"></div>
+          <div class="weekly-progress-legend" aria-label="Legenda do progresso semanal">
+            <span><i class="weekly-progress-legend-study" aria-hidden="true"></i>Estudos</span>
+            <span><i class="weekly-progress-legend-life" aria-hidden="true"></i>Meu tempo</span>
+          </div>
           <p class="weekly-progress-note" id="weekly-progress-note"></p>
         </section>
 
@@ -145,8 +149,8 @@
               <button class="text-button" type="button" data-view="tarefas">Ver tudo</button>
             </div>
             <div class="task-filters" role="group" aria-label="Filtrar tarefas">
-              <button class="filter-chip selected" type="button" data-filter="todas">Todas <span id="all-task-count">6</span></button>
-              <button class="filter-chip" type="button" data-filter="pendentes">Pendentes</button>
+              <button class="filter-chip" type="button" data-filter="todas">Todas <span id="all-task-count">6</span></button>
+              <button class="filter-chip selected" type="button" data-filter="pendentes">Pendentes</button>
               <button class="filter-chip" type="button" data-filter="concluidas">Concluídas</button>
             </div>
             <div class="task-list" id="task-list" aria-live="polite"></div>
@@ -218,16 +222,18 @@
 
         <section class="panel life-panel" id="equilibrio" aria-labelledby="life-title">
           <div class="section-heading">
-            <div><p class="section-kicker">ESTUDOS, MOVIMENTO E TEMPO LIVRE</p><h2 id="life-title">Meu equilíbrio</h2></div>
+            <div><p class="section-kicker">HOBBIES, MOVIMENTO E DESCANSO</p><h2 id="life-title">Meu tempo para mim</h2></div>
             <button class="primary-button small-primary" id="add-activity-button" type="button">Nova atividade</button>
           </div>
-          <p class="life-intro">Organize idiomas, treinos, hobbies e o que quer assistir ou jogar.</p>
+          <p class="life-intro">Cuide de você: acompanhe seus treinos, hobbies, filmes, séries e jogos.</p>
           <div class="activity-filters" role="group" aria-label="Filtrar atividades">
             <button class="filter-chip selected" type="button" data-activity-filter="all" aria-pressed="true">Tudo</button>
             <button class="filter-chip" type="button" data-activity-filter="language" aria-pressed="false">Idiomas</button>
             <button class="filter-chip" type="button" data-activity-filter="gym" aria-pressed="false">Treinos</button>
             <button class="filter-chip" type="button" data-activity-filter="hobby" aria-pressed="false">Hobbies</button>
-            <button class="filter-chip" type="button" data-activity-filter="entertainment" aria-pressed="false">Para curtir</button>
+            <button class="filter-chip" type="button" data-activity-filter="movie" aria-pressed="false">Filmes</button>
+            <button class="filter-chip" type="button" data-activity-filter="series" aria-pressed="false">Séries</button>
+            <button class="filter-chip" type="button" data-activity-filter="game" aria-pressed="false">Jogos</button>
           </div>
           <div class="activity-grid" id="activity-list" aria-live="polite"></div>
         </section>
@@ -240,6 +246,28 @@
           <form id="essay-form" class="essay-form">
             <input id="essay-title" name="title" type="text" maxlength="100" placeholder="Título da redação" aria-label="Título da redação" required>
             <input id="essay-theme" name="theme" type="text" maxlength="160" placeholder="Tema ou proposta" aria-label="Tema ou proposta">
+            <div class="essay-toolbar">
+              <label for="essay-font-family">Fonte
+                <select id="essay-font-family" aria-label="Fonte da redação">
+                  <option value="Georgia">Georgia</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Verdana">Verdana</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                </select>
+              </label>
+              <label for="essay-text-color">Cor do texto
+                <input id="essay-text-color" type="color" value="#403648" aria-label="Cor do texto da redação">
+              </label>
+              <div class="essay-image-control">
+                <input id="essay-image-input" class="file-input-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Escolher imagem para o rascunho">
+                <button class="cancel-button" id="essay-image-button" type="button">Adicionar imagem</button>
+                <span id="essay-image-name">Opcional</span>
+              </div>
+            </div>
+            <div class="essay-image-preview-wrap" id="essay-image-preview-wrap" hidden>
+              <img id="essay-image-preview" alt="Imagem anexada ao rascunho">
+              <button class="cancel-button" id="essay-remove-image-button" type="button">Remover imagem</button>
+            </div>
             <textarea id="essay-content" name="content" maxlength="30000" rows="9" placeholder="Comece seu rascunho aqui..." aria-label="Texto da redação" required></textarea>
             <div class="essay-form-footer">
               <span id="essay-word-count" aria-live="polite">0 palavras</span>
@@ -334,7 +362,9 @@
         <option value="language">Idioma / prática bilíngue</option>
         <option value="gym">Treino / academia</option>
         <option value="hobby">Hobby</option>
-        <option value="entertainment">Filme, série ou jogo</option>
+        <option value="movie">Filme</option>
+        <option value="series">Série</option>
+        <option value="game">Jogo</option>
       </select>
       <label for="activity-title">O que você quer organizar?</label>
       <input id="activity-title" name="title" type="text" maxlength="100" placeholder="Ex.: Praticar inglês por 20 minutos" required>
@@ -434,7 +464,7 @@
       <label for="auth-name" id="auth-name-label">Seu nome</label>
       <input id="auth-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Como podemos te chamar?">
       <label for="auth-email">E-mail</label>
-      <input id="auth-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="voce@exemplo.com" required>
+      <input id="auth-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="voce@gmail.com" required>
       <label for="auth-password">Senha</label>
       <input id="auth-password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="Mínimo de 8 caracteres" required>
       <button class="auth-submit primary-button" id="auth-submit" type="submit">Entrar</button>

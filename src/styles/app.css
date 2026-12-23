@@ -535,3 +535,72 @@ html.dark-mode.high-contrast .auth-message { color: #fff; }
   .account-button { min-height: 29px; padding: 0 7px; font-size: 8px; }
   .topbar-right { gap: 7px; }
 }
+
+@media (max-width: 620px) {
+  html { scroll-padding-top: 68px; }
+
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0;
+    display: block;
+    width: 100%;
+    overflow: visible;
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    border-right: 0;
+    background: var(--palette-secondary);
+    box-shadow: 0 -6px 20px rgb(42 47 69 / 8%);
+  }
+  .brand, .nav-heading, .sidebar-note, .profile { display: none; }
+  .main-nav {
+    display: flex;
+    width: 100%;
+    gap: 4px;
+    margin: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0 8px;
+    scrollbar-width: none;
+  }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .nav-link,
+  .nav-link:not(.active),
+  .nav-link.active {
+    position: relative;
+    display: flex;
+    width: auto;
+    min-width: 62px;
+    min-height: 52px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    font-size: 9px !important;
+    white-space: nowrap;
+  }
+  .nav-link svg { width: 18px; height: 18px; }
+  .nav-link .nav-count {
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    width: 14px;
+    min-width: 14px;
+    height: 14px;
+    margin: 0;
+    border: 1px solid var(--palette-secondary);
+    border-radius: 50%;
+    font-size: 8px;
+  }
+  .main-content { margin-left: 0; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .page-content { padding-right: 14px; padding-left: 14px; }
+  .task-filters { flex-wrap: wrap; }
+  .filter-chip { min-height: 32px; }
+  .icon-button { width: 36px; min-width: 36px; height: 36px; }
+  .task-dialog { max-height: calc(100vh - 24px); overflow-y: auto; }
+  @supports (height: 100dvh) {
+    .task-dialog { max-height: calc(100dvh - 24px); }
+  }
+  .dialog-actions { flex-wrap: wrap; }
+}

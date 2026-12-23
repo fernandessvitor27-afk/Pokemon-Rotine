@@ -17,10 +17,13 @@ const reportActions = {
 };
 
 const activityTypes = {
-  language: { label: 'Idiomas' },
-  gym: { label: 'Treinos' },
-  hobby: { label: 'Hobbies' },
-  entertainment: { label: 'Para curtir' }
+  language: { label: 'Idiomas', icon: '📚', action: 'Marcar prática concluída', done: 'Praticado' },
+  gym: { label: 'Treinos', icon: '🏃', action: 'Marcar treino concluído', done: 'Treino concluído' },
+  hobby: { label: 'Hobbies', icon: '🌿', action: 'Marcar hobby concluído', done: 'Hobby concluído' },
+  movie: { label: 'Filmes', icon: '🎬', action: 'Marcar como assistido', done: 'Assistido' },
+  series: { label: 'Séries', icon: '📺', action: 'Marcar episódio concluído', done: 'Episódio concluído' },
+  game: { label: 'Jogos', icon: '🎮', action: 'Marcar como jogado', done: 'Jogado' },
+  entertainment: { label: 'Para curtir', icon: '✨', action: 'Marcar concluído', done: 'Concluído' }
 };
 let activityFilter = 'all';
 let bookFilter = 'all';
@@ -228,16 +231,16 @@ function renderActivities() {
   items.forEach(activity => {
     const card = document.createElement('article');
     card.className = `activity-card${activity.done ? ' is-done' : ''}`;
+    card.dataset.activityType = activity.type;
     const header = document.createElement('div');
     header.className = 'activity-card-top';
     const category = document.createElement('span');
     category.className = 'activity-category';
-    category.textContent = activityTypes[activity.type].label;
+    const activityType = activityTypes[activity.type];
+    category.textContent = `${activityType.icon} ${activityType.label}`;
     const status = document.createElement('span');
     status.className = 'activity-status';
-    status.textContent = activity.done
-      ? (activity.type === 'entertainment' ? 'Já aproveitado' : 'Concluído')
-      : (activity.type === 'entertainment' ? 'Na minha lista' : 'Planejado');
+    status.textContent = activity.done ? activityType.done : 'Planejado';
     header.append(category, status);
 
     const title = document.createElement('h3');
@@ -269,12 +272,15 @@ function renderActivities() {
     const actions = document.createElement('div');
     actions.className = 'activity-card-actions';
     actions.append(createButton(
-      activity.done ? 'Desmarcar' : (activity.type === 'entertainment' ? 'Já vi / joguei' : 'Marcar concluído'),
+      activity.done ? 'Desfazer conclusão' : activityType.action,
       'cancel-button',
       () => {
-        const activities = readData().activities.map(item =>
-          String(item.id) === String(activity.id) ? { ...item, done: !item.done } : item
-        );
+        const activities = readData().activities.map(item => {
+          if (String(item.id) !== String(activity.id)) return item;
+          const updated = { ...item, done: !item.done };
+          if (updated.done) recordActivityCompletion(updated);
+          return updated;
+        });
         saveData({ activities });
         renderActivities();
       }
@@ -335,6 +341,30 @@ function updateActivityLanguageField() {
   const isLanguage = activityType.value === 'language';
   activityLanguage.hidden = !isLanguage;
   activityLanguageLabel.hidden = !isLanguage;
+}
+
+function recordActivityCompletion(activity) {
+  const now = new Date();
+  const todayKey = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+  const daysSinceMonday = (now.getDay() + 6) % 7;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysSinceMonday);
+  const currentWeek = new Set(Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index);
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }));
+  const completionDates = Array.isArray(activity.completionDates)
+    ? activity.completionDates.filter(date => currentWeek.has(date))
+    : [];
+  if (!completionDates.includes(todayKey)) completionDates.push(todayKey);
+  activity.completionDates = completionDates;
 }
 
 document.getElementById('add-activity-button').addEventListener('click', () => {

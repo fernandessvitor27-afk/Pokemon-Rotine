@@ -42,16 +42,20 @@ let routines = loadStoredList(routineStorageKey, initialRoutines, item =>
 let activities = loadStoredList(activityStorageKey, [], item =>
   (Number.isInteger(item.id) || typeof item.id === 'string') &&
   typeof item.title === 'string' && typeof item.details === 'string' &&
-  ['language', 'gym', 'hobby', 'entertainment'].includes(item.type) &&
+  ['language', 'gym', 'hobby', 'entertainment', 'movie', 'series', 'game'].includes(item.type) &&
   typeof item.done === 'boolean' &&
   (typeof item.language === 'string' || item.language === null) &&
+  isValidCompletionDates(item.completionDates) &&
   (typeof item.imagePath === 'string' || item.imagePath === null || item.imagePath === undefined)
 ).map(activity => ({ ...activity, imageUrl: null }));
 let essays = loadStoredList(essayStorageKey, [], item =>
   (Number.isInteger(item.id) || typeof item.id === 'string') &&
   typeof item.title === 'string' && typeof item.theme === 'string' &&
-  typeof item.content === 'string' && typeof item.updatedAt === 'string'
-);
+  typeof item.content === 'string' && typeof item.updatedAt === 'string' &&
+  (item.fontFamily === undefined || ['Georgia', 'Arial', 'Verdana', 'Times New Roman'].includes(item.fontFamily)) &&
+  (item.textColor === undefined || /^#[0-9a-fA-F]{6}$/.test(item.textColor)) &&
+  (typeof item.imagePath === 'string' || item.imagePath === null || item.imagePath === undefined)
+).map(essay => ({ ...essay, imagePath: essay.imagePath || null, imageUrl: null }));
 let books = loadStoredList(bookStorageKey, [], item =>
   (Number.isInteger(item.id) || typeof item.id === 'string') &&
   typeof item.title === 'string' && typeof item.author === 'string' &&
@@ -62,7 +66,7 @@ let books = loadStoredList(bookStorageKey, [], item =>
 let profilePreferences = loadProfilePreferences();
 let accessibilitySettings = loadAccessibilitySettings();
 let isDarkMode = loadThemePreference();
-let activeFilter = 'todas';
+let activeFilter = 'pendentes';
 let durationSeconds = 25 * 60;
 let secondsLeft = durationSeconds;
 let timerInterval = null;
@@ -259,16 +263,23 @@ function recordTaskCompletion(task) {
 function renderWeeklyProgress() {
   const chart = document.getElementById('weekly-progress-chart');
   const days = getCurrentWeekDays();
-  const counts = days.map(day => tasks.reduce((total, task) =>
+  const taskCounts = days.map(day => tasks.reduce((total, task) =>
     total + (task.completionDates?.includes(day.key) ? 1 : 0), 0
   ));
+  const activityCounts = days.map(day => activities.reduce((total, activity) =>
+    total + (activity.completionDates?.includes(day.key) ? 1 : 0), 0
+  ));
+  const counts = days.map((day, index) => taskCounts[index] + activityCounts[index]);
   const highestCount = Math.max(...counts, 1);
-  const total = counts.reduce((sum, count) => sum + count, 0);
+  const taskTotal = taskCounts.reduce((sum, count) => sum + count, 0);
+  const activityTotal = activityCounts.reduce((sum, count) => sum + count, 0);
+  const total = taskTotal + activityTotal;
   const formatDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' });
 
   chart.replaceChildren();
   chart.setAttribute('aria-label', days.map((day, index) =>
-    `${day.fullLabel}: ${counts[index]} ${counts[index] === 1 ? 'tarefa concluída' : 'tarefas concluídas'}`
+    `${day.fullLabel}: ${counts[index]} ${counts[index] === 1 ? 'conclusão' : 'conclusões'}, ` +
+    `${taskCounts[index]} de estudo e ${activityCounts[index]} de equilíbrio`
   ).join('; '));
   days.forEach((day, index) => {
     const count = counts[index];
@@ -282,10 +293,13 @@ function renderWeeklyProgress() {
 
     const track = document.createElement('div');
     track.className = 'weekly-progress-track';
-    const bar = document.createElement('span');
-    bar.className = 'weekly-progress-bar';
-    bar.style.height = count ? `${Math.max(count / highestCount * 100, 9)}%` : '0';
-    track.append(bar);
+    const taskBar = document.createElement('span');
+    taskBar.className = 'weekly-progress-bar weekly-progress-study';
+    taskBar.style.height = `${taskCounts[index] / highestCount * 100}%`;
+    const activityBar = document.createElement('span');
+    activityBar.className = 'weekly-progress-bar weekly-progress-life';
+    activityBar.style.height = `${activityCounts[index] / highestCount * 100}%`;
+    track.append(taskBar, activityBar);
 
     const dayLabel = document.createElement('span');
     dayLabel.className = 'weekly-progress-day-label';
@@ -298,10 +312,10 @@ function renderWeeklyProgress() {
   document.getElementById('weekly-progress-range').textContent =
     `${formatDate.format(days[0].date)} – ${formatDate.format(days[6].date)}`;
   document.getElementById('weekly-progress-total').textContent =
-    `${total} ${total === 1 ? 'tarefa' : 'tarefas'}`;
+    `${total} ${total === 1 ? 'conclusão' : 'conclusões'}`;
   document.getElementById('weekly-progress-note').textContent = total
-    ? 'O total semanal e a barra do dia aumentam automaticamente a cada tarefa concluída.'
-    : 'Conclua uma tarefa para iniciar o progresso desta semana.';
+    ? `${taskTotal} de estudo e ${activityTotal} de equilíbrio concluídos nesta semana.`
+    : 'Conclua uma tarefa ou atividade para iniciar o progresso desta semana.';
 }
 
 function updateTaskSubjectOptions() {
@@ -564,7 +578,13 @@ function renderTasks() {
     checkbox.textContent = '';
     checkbox.addEventListener('click', () => {
       task.done = !task.done;
-      if (task.done) recordTaskCompletion(task);
+      if (task.done) {
+        recordTaskCompletion(task);
+        activeFilter = 'pendentes';
+        document.querySelectorAll('.task-filters .filter-chip').forEach(chip => {
+          chip.classList.toggle('selected', chip.dataset.filter === activeFilter);
+        });
+      }
       saveTasks();
       renderTasks();
     });
@@ -642,7 +662,7 @@ document.getElementById('task-form').addEventListener('submit', event => {
     completionDates: []
   });
   saveTasks();
-  activeFilter = 'todas';
+  activeFilter = 'pendentes';
   document.querySelectorAll('.task-filters .filter-chip').forEach(chip => chip.classList.toggle('selected', chip.dataset.filter === activeFilter));
   renderTasks();
   event.currentTarget.reset();
@@ -938,15 +958,19 @@ window.Floresce = {
     const validActivities = data.activities === undefined || (Array.isArray(data.activities) && data.activities.every(activity =>
       (typeof activity.id === 'string' || Number.isInteger(activity.id)) &&
       typeof activity.title === 'string' && typeof activity.details === 'string' &&
-      ['language', 'gym', 'hobby', 'entertainment'].includes(activity.type) &&
+      ['language', 'gym', 'hobby', 'entertainment', 'movie', 'series', 'game'].includes(activity.type) &&
       typeof activity.done === 'boolean' &&
       (typeof activity.language === 'string' || activity.language === null) &&
+      isValidCompletionDates(activity.completionDates) &&
       (typeof activity.imagePath === 'string' || activity.imagePath === null || typeof activity.imagePath === 'undefined')
     ));
     const validEssays = data.essays === undefined || (Array.isArray(data.essays) && data.essays.every(essay =>
       (typeof essay.id === 'string' || Number.isInteger(essay.id)) &&
       typeof essay.title === 'string' && typeof essay.theme === 'string' &&
-      typeof essay.content === 'string' && typeof essay.updatedAt === 'string'
+      typeof essay.content === 'string' && typeof essay.updatedAt === 'string' &&
+      (essay.fontFamily === undefined || ['Georgia', 'Arial', 'Verdana', 'Times New Roman'].includes(essay.fontFamily)) &&
+      (essay.textColor === undefined || /^#[0-9a-fA-F]{6}$/.test(essay.textColor)) &&
+      (typeof essay.imagePath === 'string' || essay.imagePath === null || essay.imagePath === undefined)
     ));
     const validBooks = data.books === undefined || (Array.isArray(data.books) && data.books.every(book =>
       (typeof book.id === 'string' || Number.isInteger(book.id)) &&
